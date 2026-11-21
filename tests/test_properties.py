@@ -44,6 +44,8 @@ from app.tools.finance.vat.schemas import VatInput
 from app.tools.finance.vat.tool import calculate_vat
 from app.tools.legal.collective_agreement.schemas import CollectiveAgreementInput
 from app.tools.legal.collective_agreement.tool import collective_agreement
+from app.tools.legal.company_risk.schemas import CompanyRiskInput
+from app.tools.legal.company_risk.tool import company_risk
 from app.tools.legal.severance_calc.schemas import DismissalType, SeveranceInput
 from app.tools.legal.severance_calc.tool import calculate_severance
 from app.tools.procurement.detect_price_increase.schemas import PriceIncreaseInput
@@ -623,3 +625,57 @@ def test_solar_cashflows_are_monotonic(
     )
     assert output.lifetime_savings >= cashflows[0].savings
     assert Decimal("0") < output.payback_years <= Decimal(years)
+
+
+@settings(max_examples=10, deadline=None)
+@given(
+    company_name=st.sampled_from(
+        [
+            "Construcciones Ejemplo S.L.",
+            "Empresa Sana S.L.",
+            "Inversiones Delta S.L.",
+            "Empresa Desconocida S.L.",
+        ]
+    ),
+    include_borme=st.booleans(),
+    include_concursal=st.booleans(),
+    include_delinquency=st.booleans(),
+)
+def test_company_risk_levels_and_signal_order(
+    company_name: str, include_borme: bool, include_concursal: bool, include_delinquency: bool
+) -> None:
+    output = asyncio.run(
+        company_risk(
+            CompanyRiskInput.model_validate(
+                {
+                    "company_name": company_name,
+                    "include_borme": include_borme,
+                    "include_concursal": include_concursal,
+                    "include_delinquency": include_delinquency,
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    expected_sources: list[str] = []
+    if include_borme:
+        expected_sources.append("borme")
+    if include_concursal:
+        expected_sources.append("registro_concursal")
+    assert output.sources_checked == expected_sources
+    assert all(signal.source in output.sources_checked for signal in output.signals)
+
+    if output.score is None:
+        assert output.risk_level == "unknown"
+    else:
+        assert 0 <= output.score <= 100
+        expected_level = "high" if output.score >= 60 else "medium" if output.score >= 30 else "low"
+        assert output.risk_level == expected_level
+
+    ranks = {"high": 0, "medium": 1, "low": 2}
+    assert [
+        (ranks.get(signal.severity, 3), -signal.date.toordinal()) for signal in output.signals
+    ] == sorted(
+        (ranks.get(signal.severity, 3), -signal.date.toordinal()) for signal in output.signals
+    )

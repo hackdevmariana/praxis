@@ -245,6 +245,10 @@ def test_rest_v2_legal_and_sim_tools() -> None:
             "/api/tools/legal.collective_agreement",
             json={"cnae": "5610", "province": "Madrid", "year": 2026},
         )
+        risk = client.post(
+            "/api/tools/legal.company_risk",
+            json={"company_name": "Construcciones Ejemplo S.L.", "cif": "B12345674"},
+        )
         hiring = client.post(
             "/api/tools/sim.hiring_simulator",
             json={
@@ -262,6 +266,8 @@ def test_rest_v2_legal_and_sim_tools() -> None:
     assert severance.json()["data"]["amount"] == "14582.85"
     assert agreement.status_code == 200
     assert agreement.json()["data"]["code"] == "28001245011999"
+    assert risk.status_code == 200
+    assert risk.json()["data"]["score"] == 70
     assert hiring.status_code == 200
     assert hiring.json()["data"]["total_annual_employer_cost"] == "57640.00"
     assert solar.status_code == 200

@@ -1,0 +1,91 @@
+{
+  "dataset_version": "2026.1",
+  "snapshot_date": "2026-11-13",
+  "companies": [
+    {
+      "name": "Construcciones Ejemplo S.L.",
+      "cif": "B12345674",
+      "signals": [
+        {
+          "source": "registro_concursal",
+          "type": "concurso_activo",
+          "date": "2026-09-01",
+          "description": "Concurso de acreedores activo",
+          "severity": "high",
+          "url": "https://www.publicidadconcursal.es/consulta-publica"
+        },
+        {
+          "source": "borme",
+          "type": "reduccion_capital",
+          "date": "2026-05-10",
+          "description": "Reducción de capital social",
+          "severity": "medium",
+          "url": "https://www.boe.es/diario_borme/"
+        }
+      ]
+    },
+    {
+      "name": "Empresa Sana S.L.",
+      "cif": "B87654323",
+      "signals": []
+    },
+    {
+      "name": "Inversiones Delta S.L.",
+      "cif": "B11111119",
+      "signals": [
+        {
+          "source": "borme",
+          "type": "disolucion_liquidacion",
+          "date": "2026-03-02",
+          "description": "Disolución y liquidación de la sociedad",
+          "severity": "high",
+          "url": "https://www.boe.es/diario_borme/"
+        },
+        {
+          "source": "borme",
+          "type": "reduccion_capital",
+          "date": "2026-08-01",
+          "description": "Reducción de capital social",
+          "severity": "medium",
+          "url": "https://www.boe.es/diario_borme/"
+        }
+      ]
+    },
+    {
+      "name": "Comercial Alfa S.L.",
+      "cif": "B22222228",
+      "signals": [
+        {
+          "source": "borme",
+          "type": "cambio_administrador",
+          "date": "2026-02-01",
+          "description": "Ceses y nombramientos de administradores",
+          "severity": "low",
+          "url": "https://www.boe.es/diario_borme/"
+        }
+      ]
+    },
+    {
+      "name": "Logística Omega S.L.",
+      "cif": "B44444446",
+      "signals": [
+        {
+          "source": "borme",
+          "type": "cambio_administrador",
+          "date": "2026-01-15",
+          "description": "Ceses y nombramientos de administradores",
+          "severity": "low",
+          "url": "https://www.boe.es/diario_borme/"
+        },
+        {
+          "source": "borme",
+          "type": "cambio_administrador",
+          "date": "2026-07-20",
+          "description": "Ceses y nombramientos de administradores",
+          "severity": "low",
+          "url": "https://www.boe.es/diario_borme/"
+        }
+      ]
+    }
+  ]
+}

@@ -139,7 +139,7 @@ class CompanyRiskOutput(BaseModel):
 ```json
 {
   "source": "borme+registro_concursal",
-  "source_type": "external_api",
+  "source_type": "dataset",
   "retrieved_at": "<now>",
   "valid_until": "<retrieved_at + 24h>",
   "result_type": "analysis",
@@ -160,6 +160,7 @@ class CompanyRiskOutput(BaseModel):
 
 ## 8. Decisiones pendientes
 
+- Implementado: snapshot local versionado (`app/data/company_risk_signals.json`) con CIF validado, matching por nombre como apoyo, pesos de señales, niveles de riesgo y avisos `no_match`/`no_sources_available`/`delinquency_unavailable`. Además del checksum se rechazan CIF con cuerpo todo ceros. El scraping real y la validación legal siguen pendientes.
 - Pendiente: contrato con el Registro Concursal y base legal para listas de morosidad; validación legal.
 - Decidido: exigir CIF para resultados fiables; el matching por nombre (fuzzy) se usa solo como apoyo.
 - Pendiente: score configurable por tenant y sector; decisión de producto.
