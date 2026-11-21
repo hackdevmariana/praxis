@@ -116,6 +116,6 @@ uv run ruff format --check .
 uv run pyright
 uv run python scripts/check_markdown.py
 uv run pytest -q --cov=app --cov-report=xml --cov-fail-under=80
-uv run coverage report --include="app/tools/finance/*,app/tools/datetime/*,app/tools/units/*,app/tools/validate/*,app/tools/procurement/*,app/tools/energy/*,app/money.py,app/business_days.py,app/holidays.py,app/clock.py" --fail-under=90
+uv run coverage report --include="app/tools/finance/*,app/tools/datetime/*,app/tools/units/*,app/tools/validate/*,app/tools/procurement/*,app/tools/energy/*,app/tools/legal/*,app/tools/sim/*,app/money.py,app/business_days.py,app/holidays.py,app/clock.py" --fail-under=90
 uv run pytest -q -m integration   # testcontainers
 ```

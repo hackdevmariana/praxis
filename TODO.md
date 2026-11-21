@@ -159,6 +159,16 @@
 - [x] `energy.omie` — fichero diario de precios marginales ES/PT en periodos de 15 min, con DST de 92/100 periodos.
 - [x] Spec `energy.omie`, goldens de las specs ESIOS recalculados sobre capturas reales y tests con `respx`, propiedades y metadatos.
 
+### Legal y simuladores v2
+
+- [x] `legal.severance_calc` — indemnización por despido con doble tramo 12/02/2012 y topes legales.
+- [x] `legal.collective_agreement` — convenio aplicable con snapshot REGCON versionado, fallback por prefijo/provincia y revisión manual.
+- [x] `sim.hiring_simulator` — coste de contratación, retorno y payback según golden cases.
+- [x] `sim.solar_payback` — autoconsumo, excedentes, payback interpolado, VPN y serie anual opcional.
+- [x] Tests golden, límites, errores, propiedades y smoke REST para las 4 tools.
+- [x] Specs §8 y catálogo actualizados con las decisiones implementadas.
+- [ ] `legal.company_risk` diferido: requiere revisión de fuentes BORME/Registro Concursal y validación legal.
+
 ### Pendiente del roadmap v2
 
 - [ ] Conectores contables y bancarios (PSD2) para KPIs sobre datos reales del tenant.

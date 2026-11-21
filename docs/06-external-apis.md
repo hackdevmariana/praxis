@@ -173,6 +173,33 @@ notes: |
   Formato: https://www.omie.es/sites/default/files/2026-09/formato_ficheros_inf_pub_138.pdf
 ```
 
+### REGCON (MITES) — convenios colectivos
+
+```yaml
+provider_id: regcon
+display_name: "REGCON (Registro de Convenios y Acuerdos Colectivos)"
+base_url: null
+endpoint: null
+authentication: none
+terms_of_service: "https://www.mites.gob.es"
+license: "Datos públicos con atribución a MITES"
+redistribution_allowed: true
+redistribution_conditions: "Con atribución y versión del snapshot"
+commercial_use_allowed: true
+fallback_providers: []
+cache_policy:
+  current: "snapshot local versionado"
+  historical: "snapshot local versionado"
+  stale_fallback: "última tabla publicada con aviso outdated_agreement"
+attribution_required: true
+attribution_text: "REGCON / MITES"
+personal_data_collected: false
+notes: |
+  `legal.collective_agreement` usa app/data/regcon_agreements.json (2026.1)
+  con coincidencia exacta, prefijo CNAE y provincia con CNAE comodín.
+  El scraping/actualización automática sigue pendiente.
+```
+
 ## Backlog / v2
 
 Fichas resumidas para herramientas previstas. Se completan al implementarlas.
@@ -194,7 +221,7 @@ Fichas resumidas para herramientas previstas. Se completan al implementarlas.
 | RDAP | WHOIS de dominios | Ninguna | Gratuito | Auditoría web | backlog |
 | PageSpeed Insights | Rendimiento web | API key | Gratuito | Auditoría web | backlog |
 | MIBGAS / ENTSOG | Gas natural | Varía | Gratuito / pago | Energía gas | backlog |
-| REGCON (MITES) | Convenios colectivos | Scraping | Gratuito | Convenio aplicable | backlog |
+| REGCON (MITES) | Convenios colectivos | Scraping | Gratuito | `legal.collective_agreement` | dataset local implementado (v2); scraping pendiente |
 | GoCardless (PSD2) | Movimientos bancarios | OAuth | Tier gratuito | Tesorería | v2 |
 
 ## Gestión de errores y metadatos

@@ -42,8 +42,16 @@ from app.tools.finance.loan_schedule.schemas import LoanInput
 from app.tools.finance.loan_schedule.tool import loan_schedule
 from app.tools.finance.vat.schemas import VatInput
 from app.tools.finance.vat.tool import calculate_vat
+from app.tools.legal.collective_agreement.schemas import CollectiveAgreementInput
+from app.tools.legal.collective_agreement.tool import collective_agreement
+from app.tools.legal.severance_calc.schemas import DismissalType, SeveranceInput
+from app.tools.legal.severance_calc.tool import calculate_severance
 from app.tools.procurement.detect_price_increase.schemas import PriceIncreaseInput
 from app.tools.procurement.detect_price_increase.tool import detect_price_increase
+from app.tools.sim.hiring_simulator.schemas import HiringSimulatorInput
+from app.tools.sim.hiring_simulator.tool import hiring_simulator
+from app.tools.sim.solar_payback.schemas import SolarPaybackInput
+from app.tools.sim.solar_payback.tool import solar_payback
 from app.tools.units.convert.schemas import UnitsConvertInput
 from app.tools.units.convert.tool import convert
 
@@ -482,3 +490,136 @@ def test_omie_series_is_bounded(zone: str) -> None:
     assert output.min_price == min(prices)
     assert output.max_price == max(prices)
     assert output.min_price <= output.avg_price <= output.max_price
+
+
+@settings(max_examples=15, deadline=None)
+@given(
+    start=st.dates(min_value=date(2005, 1, 1), max_value=date(2020, 12, 31)),
+    days=st.integers(min_value=1, max_value=7000),
+    salary=st.decimals(min_value=Decimal("1000"), max_value=Decimal("100000"), places=2),
+    kind=st.sampled_from(list(DismissalType)),
+)
+def test_severance_is_bounded(start: date, days: int, salary: Decimal, kind: DismissalType) -> None:
+    output = asyncio.run(
+        calculate_severance(
+            SeveranceInput.model_validate(
+                {
+                    "start_date": start.isoformat(),
+                    "end_date": (start + timedelta(days=days)).isoformat(),
+                    "gross_annual_salary": salary,
+                    "dismissal_type": kind.value,
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    assert output.days_of_service == days
+    assert output.amount >= 0
+    assert output.indemnity_days > 0
+    if output.cap_applied:
+        assert output.indemnity_days in {
+            Decimal("360.00"),
+            Decimal("720.00"),
+            Decimal("1260.00"),
+        }
+
+
+@settings(max_examples=15, deadline=None)
+@given(
+    cnae=st.sampled_from(["5610", "5611", "5621", "9999"]),
+    province=st.sampled_from(["Madrid", "Valencia"]),
+    year=st.integers(min_value=2025, max_value=2027),
+)
+def test_collective_agreement_confidence_ladder(cnae: str, province: str, year: int) -> None:
+    output = asyncio.run(
+        collective_agreement(
+            CollectiveAgreementInput.model_validate(
+                {"cnae": cnae, "province": province, "year": year}
+            ),
+            CTX,
+        )
+    ).data
+
+    assert output.confidence in {
+        Decimal("0.00"),
+        Decimal("0.55"),
+        Decimal("0.70"),
+        Decimal("0.95"),
+    }
+    assert output.cnae == cnae
+    assert output.province == province
+    if output.agreement_name is None:
+        assert output.minimum_annual_salary is None
+        assert output.needs_review is True
+
+
+@settings(max_examples=15, deadline=None)
+@given(
+    headcount=st.integers(min_value=1, max_value=10),
+    salary=st.decimals(min_value=Decimal("1000"), max_value=Decimal("100000"), places=2),
+    rate=st.decimals(min_value=0, max_value=60, places=2),
+    hiring_cost=st.decimals(min_value=0, max_value=1000, places=2),
+)
+def test_hiring_costs_are_consistent(
+    headcount: int, salary: Decimal, rate: Decimal, hiring_cost: Decimal
+) -> None:
+    output = asyncio.run(
+        hiring_simulator(
+            HiringSimulatorInput.model_validate(
+                {
+                    "role_title": "Puesto",
+                    "headcount": headcount,
+                    "gross_annual_salary": salary,
+                    "employer_contribution_rate_pct": rate,
+                    "recruitment_cost_per_hire": hiring_cost,
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    assert output.total_annual_employer_cost == quantize_money(
+        output.employer_cost_per_employee * Decimal(headcount)
+    )
+    assert output.one_off_costs == quantize_money(hiring_cost * Decimal(headcount))
+    assert output.first_year_total_cost == quantize_money(
+        output.total_annual_employer_cost + output.one_off_costs
+    )
+    assert output.payback_months is None
+
+
+@settings(max_examples=10, deadline=None)
+@given(
+    consumption=st.decimals(min_value=Decimal("1000"), max_value=20000, places=2),
+    pv_kwp=st.decimals(min_value=Decimal("1"), max_value=20, places=2),
+    capex=st.decimals(min_value=Decimal("100"), max_value=50000, places=2),
+    years=st.integers(min_value=1, max_value=10),
+)
+def test_solar_cashflows_are_monotonic(
+    consumption: Decimal, pv_kwp: Decimal, capex: Decimal, years: int
+) -> None:
+    output = asyncio.run(
+        solar_payback(
+            SolarPaybackInput.model_validate(
+                {
+                    "annual_consumption_kwh": consumption,
+                    "pv_kwp": pv_kwp,
+                    "capex": capex,
+                    "years": years,
+                    "include_cashflows": True,
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    cashflows = output.cashflows or []
+    assert len(cashflows) == years
+    assert [item.year for item in cashflows] == list(range(1, years + 1))
+    assert all(
+        cashflows[index].cumulative <= cashflows[index + 1].cumulative
+        for index in range(len(cashflows) - 1)
+    )
+    assert output.lifetime_savings >= cashflows[0].savings
+    assert Decimal("0") < output.payback_years <= Decimal(years)

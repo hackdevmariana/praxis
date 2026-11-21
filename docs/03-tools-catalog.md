@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **35 herramientas implementadas** (21 MVP y 14 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 43 specs (21 MVP, 19 v2 —14 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **39 herramientas implementadas** (21 MVP y 18 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 43 specs (21 MVP, 19 v2 —18 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -32,6 +32,8 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Agenda | [`calendar.list_events`](tools/calendar/list_events.md), [`calendar.create_event`](tools/calendar/create_event.md) |
 | Documentos | [`documents.extract_invoice`](tools/documents/extract_invoice.md), [`documents.generate_invoice`](tools/documents/generate_invoice.md) |
 | Alertas | [`alerts.contract_renewal`](tools/alerts/contract_renewal.md) |
+| Legal | [`legal.severance_calc`](tools/legal/severance_calc.md), [`legal.collective_agreement`](tools/legal/collective_agreement.md) |
+| Simuladores | [`sim.hiring_simulator`](tools/sim/hiring_simulator.md), [`sim.solar_payback`](tools/sim/solar_payback.md) |
 
 ---
 
@@ -640,9 +642,84 @@ Salida: `{ alert_rule_id, renewal_date, next_trigger_at, schedule: [{days_before
 
 ---
 
+## Legal
+
+### `legal.severance_calc` — v0.1.0
+
+Indemnización orientativa por despido objetivo, improcedente o temporal con doble tramo anterior al 12/02/2012.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permiso: `legal.read` · Clasificación: `business`
+- Proveedor: determinista · Caché: n/a
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `start_date` / `end_date` | date | `end_date > start_date` |
+| `gross_annual_salary` | Decimal | Salario bruto anual |
+| `dismissal_type` | enum | `objective`, `improper`, `temporary` |
+
+Salida: `{ days_of_service, years_of_service, indemnity_days, amount, cap_applied, breakdown, legal_reference, currency }`. Topes: 360/720/1260 días.
+
+### `legal.collective_agreement` — v0.1.0
+
+Determina el convenio aplicable por CNAE, provincia y año desde el snapshot local de REGCON `2026.1`.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permiso: `legal.read` · Clasificación: `business`
+- Proveedor: dataset versionado · Caché: snapshot en memoria
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `cnae` | str | 4 dígitos, admite punto (`56.10`) |
+| `province` / `year` | str / int | Provincia y año de referencia |
+| `activity_description` | str (opcional) | Desempata coincidencias por similitud |
+
+Salida: `{ agreement_name, code, scope, cnae, province, year, minimum_annual_salary, annual_working_hours, vacation_days, valid_from, valid_to, confidence, alternatives, needs_review }`. Avisos: `cnae_prefix_match`, `province_match`, `outdated_agreement`, `no_match`.
+
+---
+
+## Simuladores
+
+### `sim.hiring_simulator` — v0.1.0
+
+Estima coste anual y de primer año de una contratación, con retorno y payback opcionales.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permiso: `sim.read` · Clasificación: `business`
+- Proveedor: determinista · Caché: n/a
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `headcount` / `gross_annual_salary` | int / Decimal | 1-100 y salario > 0 |
+| `employer_contribution_rate_pct` | Decimal | Por defecto 31 |
+| `expected_annual_revenue_per_employee` / `gross_margin_pct` | Decimal (opcionales) | Deben aportarse juntos |
+| `ramp_up_months` | int | 0-12; reduce ingresos, no costes |
+
+Salida: `{ employer_cost_per_employee, total_annual_employer_cost, monthly_cost_per_employee, monthly_total_cost, one_off_costs, first_year_total_cost, annual_revenue_total, annual_gross_profit_total, net_annual_impact, payback_months, currency }`. El payback sigue los golden cases: `one_off_costs / ((net_annual_impact / headcount) / 12)`.
+
+### `sim.solar_payback` — v0.1.0
+
+Simula autoconsumo fotovoltaico, excedentes, payback, VPN y CO₂ evitado.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permiso: `sim.read` · Clasificación: `business`
+- Proveedor: determinista · Caché: n/a
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `annual_consumption_kwh` / `pv_kwp` / `capex` | Decimal | Todos > 0 |
+| `self_consumption_ratio` | Decimal | 0-1, por defecto 0.6 |
+| `electricity_price_eur_kwh` / `export_price_eur_kwh` | Decimal | 5 decimales |
+| `years` / `discount_rate_pct` | int / Decimal | 1-40 y 0-20 |
+| `include_cashflows` | bool | Añade la serie anual |
+
+Salida: `{ annual_generation_kwh, self_consumed_kwh, exported_kwh, first_year_savings, payback_years, npv, lifetime_savings, co2_avoided_kg, cashflows, currency }`. Aviso `payback_not_reached` si no se alcanza en el horizonte.
+
+---
+
 ## Backlog documentado
 
-Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las catorce tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
+Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las dieciocho tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
 
 | Categoría | Ejemplos (aspiracionales; solo algunos tienen spec) | Estado |
 |---|---|---|
@@ -650,13 +727,13 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Tesorería | escenarios de estrés, factoring, vencimientos por factura | v2 |
 | Finanzas empresa | ratios avanzados, presupuestos vs. real, KPIs con semáforos, segmentos | v2 |
 | Compras | comparación multi-divisa con normalización fiscal avanzada, portal de recepción de ofertas, envío de invitaciones RFP | v2 |
-| Legal/regulatorio | concursos (BORME/Registro Concursal), lista de morosos, convenio colectivo, indemnización, obligaciones por CNAE | v2 |
+| Legal/regulatorio | concursos (BORME/Registro Concursal), lista de morosos, obligaciones por CNAE | v2 (pendiente de fuentes) |
 | RR. HH. | vacaciones, absentismo, coste laboral, rotación | backlog |
 | ESG | huella de carbono, intensidad energética, residuos, informe ESG | backlog |
 | Estadística | media/mediana/moda, desviación, correlación, regresión, CAGR, anomalías | backlog |
 | Marketing/ventas | CAC, LTV, churn, MRR/ARR, ROI de campaña, NPS | backlog |
 | Operaciones/calidad | OEE, tasa de defectos, rotación de inventario, punto de pedido, stock de seguridad | backlog |
 | Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
-| Simuladores | rentabilidad solar, contratación de comercial → `praxis-sim` | v2 |
+| Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 43 specs (21 MVP, 19 v2 —14 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 43 specs (21 MVP, 19 v2 —18 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.

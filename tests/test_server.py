@@ -230,6 +230,44 @@ def test_rest_v2_energy_deterministic_tools() -> None:
     assert payback.json()["data"]["year1_savings"] == "874.00"
 
 
+def test_rest_v2_legal_and_sim_tools() -> None:
+    with TestClient(create_app(AuthSettings())) as client:
+        severance = client.post(
+            "/api/tools/legal.severance_calc",
+            json={
+                "start_date": "2018-01-01",
+                "end_date": "2026-11-13",
+                "gross_annual_salary": "30000",
+                "dismissal_type": "objective",
+            },
+        )
+        agreement = client.post(
+            "/api/tools/legal.collective_agreement",
+            json={"cnae": "5610", "province": "Madrid", "year": 2026},
+        )
+        hiring = client.post(
+            "/api/tools/sim.hiring_simulator",
+            json={
+                "role_title": "Camarero/a",
+                "headcount": 2,
+                "gross_annual_salary": "22000",
+            },
+        )
+        solar = client.post(
+            "/api/tools/sim.solar_payback",
+            json={"annual_consumption_kwh": "8000", "pv_kwp": "10", "capex": "12000"},
+        )
+
+    assert severance.status_code == 200
+    assert severance.json()["data"]["amount"] == "14582.85"
+    assert agreement.status_code == 200
+    assert agreement.json()["data"]["code"] == "28001245011999"
+    assert hiring.status_code == 200
+    assert hiring.json()["data"]["total_annual_employer_cost"] == "57640.00"
+    assert solar.status_code == 200
+    assert solar.json()["data"]["payback_years"] == "6.00"
+
+
 def test_rest_validation_error_returns_422() -> None:
     with TestClient(create_app(AuthSettings())) as client:
         response = client.post("/api/tools/finance.vat", json={"amount": "-1"})
