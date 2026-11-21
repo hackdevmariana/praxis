@@ -57,6 +57,9 @@ Con `Hypothesis`:
 - `energy.carbon_footprint`: scopes y fuentes suman exactamente el total; factores override solo sobre actividades conocidas.
 - `energy.tariff_simulator`: ranking ordenado por coste, puestos consecutivos y ahorro contra la tarifa más cara.
 - `energy.self_consumption_payback`: payback interpolado no anterior al simple con producción decreciente.
+- `energy.pvpc_hourly`: 24 horas ordenadas, media acotada por el mínimo y el máximo, y coherencia entre componentes.
+- `energy.cheapest_hours`: selección ordenada del tamaño pedido, ventana contigua de longitud exacta y coste igual a consumo × media.
+- `energy.omie`: periodos consecutivos desde 1, 96 periodos en día normal y media acotada por los extremos.
 
 Reglas de dinero:
 
@@ -74,8 +77,8 @@ Con `testcontainers` (PostgreSQL real):
 
 ## APIs externas
 
-- `respx` simula Open-Meteo, BCE y CartoCiudad.
-- Se prueban: respuesta correcta, timeout, 429, 5xx, fallback y circuit breaker.
+- `respx` simula Open-Meteo, BCE, CartoCiudad, ESIOS y OMIE con capturas reales en `tests/fixtures`.
+- Se prueban: respuesta correcta, timeout, 429, 5xx, fallback, caché caducada con `stale_data` y circuit breaker.
 - Nunca se hacen llamadas reales en CI.
 
 ## Evaluaciones de selección de tool (v2)

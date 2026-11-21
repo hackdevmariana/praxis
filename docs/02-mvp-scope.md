@@ -11,7 +11,7 @@ Este documento define qué se construyó, en qué orden y qué queda fuera. El M
 
 | Fase | Objetivo | Entregable |
 |---|---|---|
-| **Fase 0 — Documentación (completada)** | Cerrar arquitectura, modelos, catálogo y compatibilidades antes de codificar. | `docs/` completo y coherente (42 specs). |
+| **Fase 0 — Documentación (completada)** | Cerrar arquitectura, modelos, catálogo y compatibilidades antes de codificar. | `docs/` completo y coherente (43 specs). |
 | **Fase 1 — MVP (completada)** | Implementar 21 herramientas y el servidor MCP con multi-tenancy. | Backend ejecutable + tests (verificado). |
 | **Fase 2 — v2 (en curso)** | Conectores, routing semántico, canal WhatsApp/Telegram, simuladores. | Finanzas, compras y energía deterministas implementadas; backlog priorizado. |
 | **Fase 3 — Futuro** | C-Level completo, SaaS por planes, comunidad de herramientas. | Roadmap abierto. |
@@ -50,7 +50,7 @@ Este documento define qué se construyó, en qué orden y qué queda fuera. El M
 
 ### Herramientas documentadas pero fuera del MVP
 
-Sus specs completas (42 en total: 21 MVP, 18 v2 —11 implementadas— y 3 backlog) están en el [índice de herramientas](tools/README.md); [`03-tools-catalog.md`](03-tools-catalog.md) ofrece un resumen por categoría y los criterios de entrada. Incluyen:
+Sus specs completas (43 en total: 21 MVP, 19 v2 —14 implementadas— y 3 backlog) están en el [índice de herramientas](tools/README.md); [`03-tools-catalog.md`](03-tools-catalog.md) ofrece un resumen por categoría y los criterios de entrada. Incluyen:
 
 - **Energía:** PVPC/OMIE horario, horas más baratas, simulador de tarifa, optimizador de potencia, autoconsumo, huella de carbono.
 - **Tesorería y finanzas:** previsor a 13 semanas, escenarios de estrés, DSO/DPO/DIO, cash conversion cycle, factoring.
@@ -65,7 +65,7 @@ Sus specs completas (42 en total: 21 MVP, 18 v2 —11 implementadas— y 3 backl
 
 | Elemento | Decisión | Motivo |
 |---|---|---|
-| ESIOS/OMIE (precio horario) | v2 | Token personal solicitado por email; latencia de alta |
+| ESIOS/OMIE (precio horario) | implementada (v2) | ESIOS con token opcional y archivo público; OMIE por descarga pública |
 | semantic-router / gateway WhatsApp | v2 | Capa de canal externa al core |
 | Billing / planes / suscripciones | backlog | El MVP no se comercializa como SaaS |
 | Conectores contables (Holded, etc.) | v2 | Ingesta manual en MVP |

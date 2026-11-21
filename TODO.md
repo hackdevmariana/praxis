@@ -7,7 +7,7 @@
 
 - [x] Documentos base `docs/00`–`17`.
 - [x] ADRs `001`–`008`.
-- [x] 42 specs de tools (21 MVP + 18 v2 + 3 backlog) enlazadas desde el índice.
+- [x] 43 specs de tools (21 MVP + 19 v2 + 3 backlog) enlazadas desde el índice.
 - [x] Verificación global de enlaces Markdown.
 - [x] Índices `docs/README.md`, `docs/adr/README.md` y `scripts/README.md`.
 - [x] Checker automático de Markdown en CI (`scripts/check_markdown.py`).
@@ -121,7 +121,7 @@
 
 ### Cierre Fase 3
 
-- [x] Decisiones cerradas con defaults en las 42 specs (§8, o §5/§6 en backlog) y convención documentada en `docs/tools/README.md`.
+- [x] Decisiones cerradas con defaults en las 43 specs (§8, o §5/§6 en backlog) y convención documentada en `docs/tools/README.md`.
 - [x] Contradicciones resueltas en `compare_offers`, `datetime.calc`, `validate.spanish_id` y `generate_invoice`.
 
 ## Fase 2 — v2 (en curso)
@@ -152,10 +152,16 @@
 - [x] Tests golden, límites, errores, propiedades y smoke REST para las 3 tools.
 - [x] Specs §8 y catálogo actualizados con las decisiones implementadas.
 
+### Energía v2 con datos externos
+
+- [x] `energy.pvpc_hourly` — archivo público 70 de ESIOS, zonas PCB/CYM, componentes `total`/`energy`, token opcional y caché con fallback `stale_data`.
+- [x] `energy.cheapest_hours` — ventanas contiguas o sueltas sobre la serie de `energy.pvpc_hourly` y coste estimado.
+- [x] `energy.omie` — fichero diario de precios marginales ES/PT en periodos de 15 min, con DST de 92/100 periodos.
+- [x] Spec `energy.omie`, goldens de las specs ESIOS recalculados sobre capturas reales y tests con `respx`, propiedades y metadatos.
+
 ### Pendiente del roadmap v2
 
 - [ ] Conectores contables y bancarios (PSD2) para KPIs sobre datos reales del tenant.
-- [ ] ESIOS/OMIE y cadena de herramientas de energía.
 - [ ] Routing semántico y gateway WhatsApp/Telegram.
 - [ ] S3/MinIO, OIDC y simuladores `praxis-sim`.
 

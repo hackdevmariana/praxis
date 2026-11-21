@@ -12,7 +12,7 @@ from app.errors import ErrorCode, ToolError
 DEFAULT_TIMEOUT = 10.0
 
 
-async def _get(
+async def _request(
     url: str,
     *,
     params: Mapping[str, Any] | None = None,
@@ -21,7 +21,7 @@ async def _get(
 ) -> httpx.Response:
     try:
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-            response = await client.get(url, params=params, headers=headers)
+            return await client.get(url, params=params, headers=headers)
     except httpx.TimeoutException as error:
         raise ToolError(
             ErrorCode.PROVIDER_UNAVAILABLE,
@@ -33,6 +33,8 @@ async def _get(
             "No se pudo contactar con el proveedor externo.",
         ) from error
 
+
+def _raise_for_status(response: httpx.Response) -> None:
     if response.status_code == 429:
         raise ToolError(
             ErrorCode.RATE_LIMITED,
@@ -43,6 +45,17 @@ async def _get(
             ErrorCode.PROVIDER_UNAVAILABLE,
             f"El proveedor externo respondió con HTTP {response.status_code}.",
         )
+
+
+async def _get(
+    url: str,
+    *,
+    params: Mapping[str, Any] | None = None,
+    headers: Mapping[str, str] | None = None,
+    timeout: float = DEFAULT_TIMEOUT,
+) -> httpx.Response:
+    response = await _request(url, params=params, headers=headers, timeout=timeout)
+    _raise_for_status(response)
     return response
 
 
@@ -73,4 +86,19 @@ async def get_text(
 ) -> str:
     """Fetch a URL and return its body as text."""
     response = await _get(url, params=params, headers=headers, timeout=timeout)
+    return response.text
+
+
+async def get_text_or_none(
+    url: str,
+    *,
+    params: Mapping[str, Any] | None = None,
+    headers: Mapping[str, str] | None = None,
+    timeout: float = DEFAULT_TIMEOUT,
+) -> str | None:
+    """Fetch text, returning None when the provider has no file for the request."""
+    response = await _request(url, params=params, headers=headers, timeout=timeout)
+    if response.status_code == 404:
+        return None
+    _raise_for_status(response)
     return response.text

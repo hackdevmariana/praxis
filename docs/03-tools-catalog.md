@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **32 herramientas implementadas** (21 MVP y 11 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 42 specs (21 MVP, 18 v2 —11 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **35 herramientas implementadas** (21 MVP y 14 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 43 specs (21 MVP, 19 v2 —14 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -28,7 +28,7 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Validación | [`validate.spanish_id`](tools/validate/spanish_id.md), [`validate.iban`](tools/validate/iban.md), [`validate.email_phone`](tools/validate/email_phone.md), [`units.convert`](tools/units/convert.md) |
 | Datos externos | [`currency.convert`](tools/currency/convert.md), [`weather.forecast`](tools/weather/forecast.md), [`geo.geocode`](tools/geo/geocode.md) |
 | Compras | [`procurement.tpv_savings`](tools/procurement/tpv_savings.md), [`procurement.compare_offers`](tools/procurement/compare_offers.md), [`procurement.detect_price_increase`](tools/procurement/detect_price_increase.md), [`procurement.savings_ledger`](tools/procurement/savings_ledger.md), [`procurement.renewal_calendar`](tools/procurement/renewal_calendar.md), [`procurement.rfp_generation`](tools/procurement/rfp_generation.md) |
-| Energía | [`energy.carbon_footprint`](tools/energy/carbon_footprint.md), [`energy.tariff_simulator`](tools/energy/tariff_simulator.md), [`energy.self_consumption_payback`](tools/energy/self_consumption_payback.md) |
+| Energía | [`energy.carbon_footprint`](tools/energy/carbon_footprint.md), [`energy.tariff_simulator`](tools/energy/tariff_simulator.md), [`energy.self_consumption_payback`](tools/energy/self_consumption_payback.md), [`energy.pvpc_hourly`](tools/energy/pvpc_hourly.md), [`energy.cheapest_hours`](tools/energy/cheapest_hours.md), [`energy.omie`](tools/energy/omie.md) |
 | Agenda | [`calendar.list_events`](tools/calendar/list_events.md), [`calendar.create_event`](tools/calendar/create_event.md) |
 | Documentos | [`documents.extract_invoice`](tools/documents/extract_invoice.md), [`documents.generate_invoice`](tools/documents/generate_invoice.md) |
 | Alertas | [`alerts.contract_renewal`](tools/alerts/contract_renewal.md) |
@@ -420,7 +420,7 @@ Salida: `{ document_id, path, title, deadline, criteria_count, suppliers_count, 
 
 ## Energía
 
-Tools v2 deterministas sobre datos aportados por el usuario; no consultan ESIOS/OMIE ni usan `TenantProfile` con catálogo propio (`catalog_key=general`).
+Las tres primeras tools son deterministas y trabajan con datos aportados por el usuario; `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie` consultan fuentes públicas (ESIOS y OMIE) con caché y metadatos de procedencia. Todas usan `catalog_key=general`.
 
 ### `energy.carbon_footprint` — v0.1.0
 
@@ -472,6 +472,55 @@ Simula 1-40 anualidades de una instalación fotovoltaica con degradación, autoc
 | `years`, `currency` | int 1-40 (por defecto `25`), str de 3 letras (por defecto `EUR`) |
 
 Salida: `{ year1_savings, simple_payback_years, payback_years, npv, irr_pct, cashflows, currency }`. `irr_pct` es `null` sin cambio de signo y `payback_years` es `null` si no se alcanza dentro del horizonte.
+
+### `energy.pvpc_hourly` — v0.1.0
+
+Precio horario del PVPC del archivo público 70 de ESIOS para hoy, mañana o fechas pasadas.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`, `open_world: true`
+- Permiso: `energy.read` · Clasificación: `public`
+- Perfil: `all`
+
+| Entrada | Tipo |
+|---|---|
+| `date` | date (no posterior a mañana) |
+| `zone` | `peninsula` (por defecto), `canarias`, `baleares`, `ceuta`, `melilla` |
+| `component` | `total` (por defecto) o `energy` (`PCB − TEU`) |
+
+Salida: `{ date, zone, component, hours, min_price, min_hour, max_price, max_hour, avg_price }`. Precios en EUR/kWh con 5 decimales; zona horaria `Atlantic/Canary` para Canarias. Avisos: `provisional_prices` (mañana) y `stale_data` (caché previa tras fallo). Errores: `invalid_params`, `data_not_available` y `provider_unavailable`. Token opcional `PRAXIS_ESIOS_API_KEY`.
+
+### `energy.cheapest_hours` — v0.1.0
+
+Selecciona las horas más baratas de la serie de `energy.pvpc_hourly`, cuya caché y avisos hereda.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`, `open_world: true`
+- Permiso: `energy.read` · Clasificación: `public`
+- Perfil: `all`
+
+| Entrada | Tipo |
+|---|---|
+| `date` | date (no posterior a mañana) |
+| `hours_needed` | int 1-24 |
+| `zone`, `component` | str, valores de `energy.pvpc_hourly` |
+| `contiguous` | bool (por defecto `true`) |
+| `consumption_kwh` | Decimal `> 0` opcional |
+
+Salida: `{ date, hours_needed, contiguous, start_hour, end_hour, selected_hours, avg_price, max_price, estimated_cost }`. `start_hour` inclusivo y `end_hour` exclusivo; `estimated_cost` en EUR con 2 decimales.
+
+### `energy.omie` — v0.1.0
+
+Precio marginal de la subasta diaria de OMIE para España o Portugal en periodos de 15 minutos.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`, `open_world: true`
+- Permiso: `energy.read` · Clasificación: `public`
+- Perfil: `all`
+
+| Entrada | Tipo |
+|---|---|
+| `date` | date (no posterior a mañana) |
+| `zone` | `es` (por defecto) o `pt` |
+
+Salida: `{ date, zone, periods, period_count, min_price, min_period, max_price, max_period, avg_price }`. `period_count` es 96 normalmente, 92 en el cambio a horario de verano y 100 en el de invierno; precios en EUR/kWh con 5 decimales. Mismos avisos y errores que `energy.pvpc_hourly`.
 
 ---
 
@@ -593,11 +642,11 @@ Salida: `{ alert_rule_id, renewal_date, next_trigger_at, schedule: [{days_before
 
 ## Backlog documentado
 
-Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las once tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
+Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las catorce tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
 
 | Categoría | Ejemplos (aspiracionales; solo algunos tienen spec) | Estado |
 |---|---|---|
-| Energía | PVPC/OMIE horario, horas baratas, simulador de tarifa, optimizador de potencia, autoconsumo, huella de carbono | v2 |
+| Energía | optimizador de potencia, agregación horaria de OMIE, precios mayoristas de gas | v2 |
 | Tesorería | escenarios de estrés, factoring, vencimientos por factura | v2 |
 | Finanzas empresa | ratios avanzados, presupuestos vs. real, KPIs con semáforos, segmentos | v2 |
 | Compras | comparación multi-divisa con normalización fiscal avanzada, portal de recepción de ofertas, envío de invitaciones RFP | v2 |
@@ -610,4 +659,4 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | rentabilidad solar, contratación de comercial → `praxis-sim` | v2 |
 
-Las 42 specs (21 MVP, 18 v2 —11 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 43 specs (21 MVP, 19 v2 —14 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.

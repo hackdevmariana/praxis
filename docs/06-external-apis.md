@@ -107,14 +107,80 @@ notes: |
   política de 1 req/s y User-Agent identificable.
 ```
 
+## Implementadas en v2
+
+### ESIOS (REE) — PVPC horario
+
+```yaml
+provider_id: esios
+display_name: "ESIOS (Red Eléctrica de España)"
+base_url: "https://api.esios.ree.es"
+endpoint: "/archives/70/download_json"
+authentication: "opcional: x-api-key desde PRAXIS_ESIOS_API_KEY"
+terms_of_service: "https://www.esios.ree.es"
+license: "Datos públicos con atribución a REE"
+redistribution_allowed: true
+redistribution_conditions: "Con atribución"
+commercial_use_allowed: true
+fallback_providers: []
+cache_policy:
+  current: "30min"
+  historical: "24h"
+  stale_fallback: "7d con warning stale_data"
+attribution_required: true
+attribution_text: "ESIOS / Red Eléctrica de España"
+personal_data_collected: false
+circuit_breaker:
+  failure_threshold: 5
+  recovery_timeout_seconds: 120
+  half_open_max_calls: 2
+notes: |
+  El archivo 70 es público y devuelve 24 filas con coma decimal. Las zonas
+  peninsula/canarias/baleares usan la serie PCB y ceuta/melilla la serie CYM.
+  Fecha posterior a mañana se rechaza sin petición HTTP; sin datos se devuelve
+  data_not_available. Mañana se marca provisional hasta la publicación (~20:15).
+```
+
+### OMIE — subasta diaria
+
+```yaml
+provider_id: omie
+display_name: "OMIE"
+base_url: "https://www.omie.es"
+endpoint: "/en/file-download"
+authentication: none
+terms_of_service: "https://www.omie.es"
+license: "Información pública de subasta con atribución"
+redistribution_allowed: true
+redistribution_conditions: "Con atribución"
+commercial_use_allowed: true
+fallback_providers: []
+cache_policy:
+  current: "30min"
+  historical: "24h"
+  stale_fallback: "7d con warning stale_data"
+attribution_required: true
+attribution_text: "OMIE — Operador del Mercado Ibérico de Energía"
+personal_data_collected: false
+circuit_breaker:
+  failure_threshold: 5
+  recovery_timeout_seconds: 120
+  half_open_max_calls: 2
+notes: |
+  Fichero marginalpdbc_AAAAMMDD.1: 96 periodos de 15 min, 92 en el cambio
+  a horario de verano y 100 en el de invierno. Precios ES/PT en EUR/MWh
+  convertidos a EUR/kWh. HTTP 404 se traduce a data_not_available.
+  Formato: https://www.omie.es/sites/default/files/2026-09/formato_ficheros_inf_pub_138.pdf
+```
+
 ## Backlog / v2
 
 Fichas resumidas para herramientas previstas. Se completan al implementarlas.
 
 | Proveedor | Datos | Auth | Límite / coste | Uso previsto | Estado |
 |---|---|---|---|---|---|
-| ESIOS (REE) | Precio horario PVPC, mix | Token personal (email) | Gratuito | `energy.pvpc_hourly` | v2 |
-| OMIE | Mercado mayorista | Descarga/API | Gratuito | `energy.omie` | v2 |
+| ESIOS (REE) | Precio horario PVPC, mix | Token opcional | Gratuito | `energy.pvpc_hourly`, `energy.cheapest_hours` | implementada (v2) |
+| OMIE | Mercado mayorista | Descarga pública | Gratuito | `energy.omie` | implementada (v2) |
 | INE | IPC, PIB, paro, salarios, CNAE | Ninguna | Gratuito | `macro.*` | v2 |
 | Banco de España | Euríbor, tipos | Ninguna | Gratuito | `macro.euribor` | v2 |
 | AEMET OpenData | Meteorología oficial | API key | Gratuito | Fallback clima | v2 |

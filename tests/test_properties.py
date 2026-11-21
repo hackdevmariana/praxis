@@ -1,7 +1,12 @@
 import asyncio
+import json
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
 
+import httpx
+import respx
+import time_machine
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -11,6 +16,14 @@ from app.tools.datetime.business_days.schemas import BusinessDaysInput
 from app.tools.datetime.business_days.tool import business_days
 from app.tools.energy.carbon_footprint.schemas import CarbonInput
 from app.tools.energy.carbon_footprint.tool import calculate_carbon_footprint
+from app.tools.energy.cheapest_hours.schemas import CheapestHoursInput
+from app.tools.energy.cheapest_hours.tool import cheapest_hours
+from app.tools.energy.omie.schemas import OmieInput
+from app.tools.energy.omie.series import OMIE_URL
+from app.tools.energy.omie.tool import omie_prices
+from app.tools.energy.pvpc_hourly.schemas import PvpcInput
+from app.tools.energy.pvpc_hourly.series import ESIOS_URL
+from app.tools.energy.pvpc_hourly.tool import pvpc_hourly
 from app.tools.energy.self_consumption_payback.schemas import SelfConsumptionInput
 from app.tools.energy.self_consumption_payback.tool import calculate_self_consumption_payback
 from app.tools.energy.tariff_simulator.schemas import TariffSimulatorInput
@@ -387,3 +400,85 @@ def test_detect_price_increase_change_is_consistent(previous: Decimal, current: 
     assert alert.is_new_price is (previous == 0)
     assert (alert.change_pct is None) is alert.is_new_price
     assert output.anomalous_count == sum(item.is_anomalous for item in output.alerts)
+
+
+_FIXTURES = Path(__file__).parent / "fixtures"
+_ESIOS_PAYLOAD = json.loads((_FIXTURES / "esios-pvpc-2026-11-13.json").read_text(encoding="utf-8"))
+_OMIE_PAYLOAD = (_FIXTURES / "marginalpdbc_20261113.1").read_text(encoding="latin-1")
+
+
+@settings(max_examples=15, deadline=None)
+@given(component=st.sampled_from(["total", "energy"]), zone=st.sampled_from(["peninsula", "ceuta"]))
+def test_pvpc_prices_are_bounded_by_extremes(component: str, zone: str) -> None:
+    with respx.mock, time_machine.travel("2026-11-13T12:00:00Z", tick=False):
+        respx.get(ESIOS_URL).mock(return_value=httpx.Response(200, json=_ESIOS_PAYLOAD))
+        output = asyncio.run(
+            pvpc_hourly(
+                PvpcInput.model_validate(
+                    {"date": "2026-11-13", "zone": zone, "component": component}
+                ),
+                CTX,
+            )
+        ).data
+
+    prices = [item.price_eur_kwh for item in output.hours]
+    assert [item.hour for item in output.hours] == list(range(24))
+    assert output.min_price == min(prices)
+    assert output.max_price == max(prices)
+    assert output.min_price <= output.avg_price <= output.max_price
+
+
+@settings(max_examples=15, deadline=None)
+@given(
+    hours_needed=st.integers(min_value=1, max_value=24),
+    contiguous=st.booleans(),
+    consumption=st.one_of(
+        st.none(), st.decimals(min_value=Decimal("0.01"), max_value=1000, places=2)
+    ),
+)
+def test_cheapest_hours_are_ordered_and_bounded(
+    hours_needed: int, contiguous: bool, consumption: Decimal | None
+) -> None:
+    with respx.mock, time_machine.travel("2026-11-13T12:00:00Z", tick=False):
+        respx.get(ESIOS_URL).mock(return_value=httpx.Response(200, json=_ESIOS_PAYLOAD))
+        output = asyncio.run(
+            cheapest_hours(
+                CheapestHoursInput.model_validate(
+                    {
+                        "date": "2026-11-13",
+                        "hours_needed": hours_needed,
+                        "contiguous": contiguous,
+                        "consumption_kwh": consumption,
+                    }
+                ),
+                CTX,
+            )
+        ).data
+
+    hours = [item.hour for item in output.selected_hours]
+    prices = [item.price_eur_kwh for item in output.selected_hours]
+    assert hours == sorted(hours)
+    assert len(hours) == hours_needed
+    assert output.end_hour - output.start_hour >= hours_needed
+    if contiguous:
+        assert output.end_hour - output.start_hour == hours_needed
+    assert min(prices) <= output.avg_price <= max(prices)
+    if consumption is not None:
+        assert output.estimated_cost == quantize_money(consumption * output.avg_price)
+
+
+@settings(max_examples=10, deadline=None)
+@given(zone=st.sampled_from(["es", "pt"]))
+def test_omie_series_is_bounded(zone: str) -> None:
+    with respx.mock, time_machine.travel("2026-11-13T14:00:00Z", tick=False):
+        respx.get(OMIE_URL).mock(return_value=httpx.Response(200, text=_OMIE_PAYLOAD))
+        output = asyncio.run(
+            omie_prices(OmieInput.model_validate({"date": "2026-11-13", "zone": zone}), CTX)
+        ).data
+
+    prices = [item.price_eur_kwh for item in output.periods]
+    assert output.period_count == len(prices) == 96
+    assert [item.period for item in output.periods] == list(range(1, 97))
+    assert output.min_price == min(prices)
+    assert output.max_price == max(prices)
+    assert output.min_price <= output.avg_price <= output.max_price

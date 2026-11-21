@@ -109,12 +109,13 @@ tool: dominio.accion
 
 ### Extras v2
 
-Las cuatro tools de finanzas determinista, las cuatro de compras y las tres de energía v2 ya están implementadas; el resto sigue en roadmap.
+Las cuatro tools de finanzas determinista, las cuatro de compras y las seis de energía v2 ya están implementadas; el resto sigue en roadmap.
 
 | Tool | Spec |
 |---|---|
 | `energy.pvpc_hourly` | [`energy/pvpc_hourly.md`](energy/pvpc_hourly.md) |
 | `energy.cheapest_hours` | [`energy/cheapest_hours.md`](energy/cheapest_hours.md) |
+| `energy.omie` | [`energy/omie.md`](energy/omie.md) |
 | `energy.tariff_simulator` | [`energy/tariff_simulator.md`](energy/tariff_simulator.md) |
 | `energy.self_consumption_payback` | [`energy/self_consumption_payback.md`](energy/self_consumption_payback.md) |
 | `energy.carbon_footprint` | [`energy/carbon_footprint.md`](energy/carbon_footprint.md) |
