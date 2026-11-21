@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **39 herramientas implementadas** (21 MVP y 18 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 43 specs (21 MVP, 19 v2 —18 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **40 herramientas implementadas** (21 MVP y 19 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 43 specs (21 MVP, 19 v2 —19 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -32,7 +32,7 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Agenda | [`calendar.list_events`](tools/calendar/list_events.md), [`calendar.create_event`](tools/calendar/create_event.md) |
 | Documentos | [`documents.extract_invoice`](tools/documents/extract_invoice.md), [`documents.generate_invoice`](tools/documents/generate_invoice.md) |
 | Alertas | [`alerts.contract_renewal`](tools/alerts/contract_renewal.md) |
-| Legal | [`legal.severance_calc`](tools/legal/severance_calc.md), [`legal.collective_agreement`](tools/legal/collective_agreement.md) |
+| Legal | [`legal.severance_calc`](tools/legal/severance_calc.md), [`legal.collective_agreement`](tools/legal/collective_agreement.md), [`legal.company_risk`](tools/legal/company_risk.md) |
 | Simuladores | [`sim.hiring_simulator`](tools/sim/hiring_simulator.md), [`sim.solar_payback`](tools/sim/solar_payback.md) |
 
 ---
@@ -676,6 +676,23 @@ Determina el convenio aplicable por CNAE, provincia y año desde el snapshot loc
 
 Salida: `{ agreement_name, code, scope, cnae, province, year, minimum_annual_salary, annual_working_hours, vacation_days, valid_from, valid_to, confidence, alternatives, needs_review }`. Avisos: `cnae_prefix_match`, `province_match`, `outdated_agreement`, `no_match`.
 
+### `legal.company_risk` — v0.1.0
+
+Evalúa señales públicas de riesgo de una empresa desde un snapshot local de BORME y Registro Concursal.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permiso: `legal.read` · Clasificación: `business`
+- Proveedor: dataset versionado (scraping pendiente) · Caché: snapshot en memoria
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `company_name` | str | 2-200 caracteres |
+| `cif` | str (opcional) | Validado con `validate.spanish_id`; inválido → `invalid_tax_id` |
+| `include_borme` / `include_concursal` | bool | Fuentes a consultar, ambas `true` por defecto |
+| `include_delinquency` | bool | `false` por defecto; sin base legal → aviso |
+
+Salida: `{ company_name, cif, risk_level, score, signals, sources_checked, checked_at }`. Pesos: concurso 60, disolución/morosidad 40, reducción de capital 10, cambio de administrador 5, otros 5; nivel `high` ≥ 60, `medium` ≥ 30, `low` < 30 y `unknown` sin fuentes. Avisos: `no_match`, `no_sources_available`, `delinquency_unavailable`.
+
 ---
 
 ## Simuladores
@@ -719,7 +736,7 @@ Salida: `{ annual_generation_kwh, self_consumed_kwh, exported_kwh, first_year_sa
 
 ## Backlog documentado
 
-Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las dieciocho tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
+Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las diecinueve tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
 
 | Categoría | Ejemplos (aspiracionales; solo algunos tienen spec) | Estado |
 |---|---|---|
@@ -727,7 +744,7 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Tesorería | escenarios de estrés, factoring, vencimientos por factura | v2 |
 | Finanzas empresa | ratios avanzados, presupuestos vs. real, KPIs con semáforos, segmentos | v2 |
 | Compras | comparación multi-divisa con normalización fiscal avanzada, portal de recepción de ofertas, envío de invitaciones RFP | v2 |
-| Legal/regulatorio | concursos (BORME/Registro Concursal), lista de morosos, obligaciones por CNAE | v2 (pendiente de fuentes) |
+| Legal/regulatorio | lista de morosos, obligaciones por CNAE | v2 (pendiente de fuentes) |
 | RR. HH. | vacaciones, absentismo, coste laboral, rotación | backlog |
 | ESG | huella de carbono, intensidad energética, residuos, informe ESG | backlog |
 | Estadística | media/mediana/moda, desviación, correlación, regresión, CAGR, anomalías | backlog |
@@ -736,4 +753,4 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 43 specs (21 MVP, 19 v2 —18 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 43 specs (21 MVP, 19 v2 —19 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.

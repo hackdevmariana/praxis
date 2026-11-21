@@ -200,6 +200,33 @@ notes: |
   El scraping/actualización automática sigue pendiente.
 ```
 
+### BORME / Registro Concursal — señales públicas de riesgo
+
+```yaml
+provider_id: borme_registro_concursal
+display_name: "BORME y Registro Concursal"
+base_url: null
+endpoint: null
+authentication: none
+terms_of_service: "https://www.boe.es"
+license: "Datos públicos con atribución"
+redistribution_allowed: true
+redistribution_conditions: "Con atribución y versión del snapshot"
+commercial_use_allowed: true
+fallback_providers: []
+cache_policy:
+  current: "snapshot local versionado (24 h lógicas)"
+  historical: "snapshot local versionado"
+  stale_fallback: "última señal publicada"
+attribution_required: true
+attribution_text: "BORME / Registro Concursal"
+personal_data_collected: false
+notes: |
+  `legal.company_risk` usa app/data/company_risk_signals.json (2026.1)
+  con señales y pesos documentados, CIF validado y matching por nombre
+  como apoyo. La ingesta real y la base legal de morosidad siguen pendientes.
+```
+
 ## Backlog / v2
 
 Fichas resumidas para herramientas previstas. Se completan al implementarlas.
@@ -216,7 +243,7 @@ Fichas resumidas para herramientas previstas. Se completan al implementarlas.
 | Catastro (OVC) | Referencia ↔ dirección | Ninguna | Gratuito | Superficie, autoconsumo | v2 |
 | BDNS | Subvenciones | Ninguna | Gratuito | Buscador de ayudas | v2 |
 | VIES | Validación NIF UE | Ninguna | Gratuito | Validación proveedores | v2 |
-| BORME / Registro Concursal | Concursos, administradores | Scraping / pago | Limitado | Alertas legales | backlog |
+| BORME / Registro Concursal | Concursos, administradores | Scraping / pago | Limitado | `legal.company_risk` | dataset local implementado (v2); ingesta real pendiente |
 | OSRM | Rutas y distancias | Ninguna | ~1 req/s (instancia pública) | `geo.route` | v2 |
 | RDAP | WHOIS de dominios | Ninguna | Gratuito | Auditoría web | backlog |
 | PageSpeed Insights | Rendimiento web | API key | Gratuito | Auditoría web | backlog |

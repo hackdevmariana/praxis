@@ -109,7 +109,7 @@ tool: dominio.accion
 
 ### Extras v2
 
-Las cuatro tools de finanzas determinista, las cuatro de compras, las seis de energía y las cuatro de legal/sim v2 ya están implementadas; `legal.company_risk` sigue en roadmap.
+Las cuatro tools de finanzas determinista, las cuatro de compras, las seis de energía y las cinco de legal/sim v2 ya están implementadas; las 19 specs v2 están cerradas en código.
 
 | Tool | Spec |
 |---|---|

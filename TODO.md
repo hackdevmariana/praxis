@@ -167,7 +167,7 @@
 - [x] `sim.solar_payback` — autoconsumo, excedentes, payback interpolado, VPN y serie anual opcional.
 - [x] Tests golden, límites, errores, propiedades y smoke REST para las 4 tools.
 - [x] Specs §8 y catálogo actualizados con las decisiones implementadas.
-- [ ] `legal.company_risk` diferido: requiere revisión de fuentes BORME/Registro Concursal y validación legal.
+- [x] `legal.company_risk` con snapshot local de señales BORME/Registro Concursal, pesos y matching por CIF/nombre; scraping y validación legal pendientes.
 
 ### Pendiente del roadmap v2
 
