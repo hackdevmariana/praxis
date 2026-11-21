@@ -54,10 +54,10 @@ Reglas:
 ```python
 from datetime import date
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from pydantic import BaseModel, Field, model_validator
 
-class DismissalType(str, Enum):
+class DismissalType(StrEnum):
     objective = "objective"
     improper = "improper"
     temporary = "temporary"
@@ -199,6 +199,8 @@ class SeveranceOutput(BaseModel):
 - Combinable con `finance.cashflow_13w` para provisionar la indemnización.
 
 ## 8. Decisiones pendientes
+
+- Implementado: doble tramo DT 11ª con topes de 360/720/1260 días y redondeo solo en la salida (los importes se calculan con precisión completa).
 
 - Pendiente: mejoras voluntarias de convenio y límites por categoría; validación legal.
 - Pendiente: salario regulador con complementos variables y en especie; validación legal.
