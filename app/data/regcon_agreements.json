@@ -1,0 +1,132 @@
+{
+  "dataset_version": "2026.1",
+  "snapshot_date": "2026-11-13",
+  "agreements": [
+    {
+      "code": "28001245011999",
+      "agreement_name": "Convenio Colectivo de Hostelería de la Comunidad de Madrid",
+      "scope": "Hostelería",
+      "cnaes": [
+        "5610"
+      ],
+      "provinces": [
+        "Madrid"
+      ],
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "activity_keywords": [
+        "hosteleria",
+        "restaurante",
+        "cocina",
+        "mediterranea"
+      ],
+      "tables": {
+        "2026": {
+          "minimum_annual_salary": "18000.00",
+          "annual_working_hours": 1800,
+          "vacation_days": 30
+        }
+      }
+    },
+    {
+      "code": "28001245012001",
+      "agreement_name": "Convenio Colectivo de Empresas de Restauración Colectiva de Madrid",
+      "scope": "Restauración colectiva",
+      "cnaes": [
+        "5621"
+      ],
+      "provinces": [
+        "Madrid"
+      ],
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "activity_keywords": [
+        "catering",
+        "comedor",
+        "restauracion colectiva"
+      ],
+      "tables": {
+        "2026": {
+          "minimum_annual_salary": "18500.00",
+          "annual_working_hours": 1805,
+          "vacation_days": 29
+        }
+      }
+    },
+    {
+      "code": "28001245012002",
+      "agreement_name": "Convenio Colectivo de Servicios de Hostelería de Madrid",
+      "scope": "Servicios de hostelería",
+      "cnaes": [
+        "5621"
+      ],
+      "provinces": [
+        "Madrid"
+      ],
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "activity_keywords": [
+        "servicios",
+        "hosteleria",
+        "eventos"
+      ],
+      "tables": {
+        "2026": {
+          "minimum_annual_salary": "17800.00",
+          "annual_working_hours": 1810,
+          "vacation_days": 28
+        }
+      }
+    },
+    {
+      "code": "28009999001234",
+      "agreement_name": "Convenio Marco de Oficinas y Despachos (ámbito estatal)",
+      "scope": "Oficinas y despachos",
+      "cnaes": [
+        "*"
+      ],
+      "provinces": [
+        "*"
+      ],
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "activity_keywords": [
+        "oficina",
+        "despacho",
+        "administrativo"
+      ],
+      "tables": {
+        "2026": {
+          "minimum_annual_salary": "20000.00",
+          "annual_working_hours": 1780,
+          "vacation_days": 32
+        }
+      }
+    },
+    {
+      "code": "28001245011998",
+      "agreement_name": "Convenio Colectivo de Bares y Cafeterías de Madrid",
+      "scope": "Hostelería",
+      "cnaes": [
+        "5630"
+      ],
+      "provinces": [
+        "Madrid"
+      ],
+      "valid_from": "2024-01-01",
+      "valid_to": "2024-12-31",
+      "activity_keywords": [
+        "bar",
+        "cafeteria",
+        "hosteleria"
+      ],
+      "tables": {
+        "2024": {
+          "minimum_annual_salary": "17000.00",
+          "annual_working_hours": 1800,
+          "vacation_days": 30
+        }
+      }
+    }
+  ]
+}

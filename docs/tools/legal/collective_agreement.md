@@ -164,6 +164,7 @@ Los golden cases están inline en esta spec; no hay fixture `regcon-2026.json` e
 
 ## 8. Decisiones pendientes
 
+- Implementado: snapshot local versionado (`app/data/regcon_agreements.json`) con escalera exacto → prefijo CNAE → CNAE comodín por provincia, desempate por similitud de actividad, `alternatives`, `needs_review` y avisos `outdated_agreement`/`no_match`. El scraping y la validación legal siguen pendientes.
 - Pendiente: scraping/actualización de REGCON y validación legal de los datos.
 - Pendiente: tablas salariales por categoría y antigüedad, no solo mínimo; dataset.
 - Pendiente: convenios de ámbito estatal vs. autonómico y concurrencia; validación legal.
