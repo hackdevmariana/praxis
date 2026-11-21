@@ -175,6 +175,7 @@ class SolarPaybackOutput(BaseModel):
 
 ## 8. Decisiones pendientes
 
+- Implementado: serie anual con autoconsumo limitado al consumo, payback interpolado, VPN con cada flujo descontado a 2 decimales, `lifetime_savings` a precisión completa y aviso `payback_not_reached` si no se alcanza en el horizonte.
 - Pendiente: modelo horario con curva de consumo y precios PVPC; dataset.
 - Pendiente: financiación, inflación de precios y fiscalidad (IVA, IBI, deducciones); validación legal.
 - Pendiente: baterías y carga de vehículo eléctrico; decisión de producto.
