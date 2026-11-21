@@ -36,7 +36,7 @@ Retorno (si se aporta `expected_annual_revenue_per_employee` y `gross_margin_pct
 - `first_year_revenue_per_employee = expected × (12 − ramp_up_months) / 12`.
 - `annual_gross_profit_total = revenue_total × gross_margin_pct`.
 - `net_annual_impact = annual_gross_profit_total − total_annual_employer_cost`.
-- `payback_months = one_off_costs / (net_annual_impact / 12)` (solo si `net_annual_impact > 0`).
+- `payback_months = one_off_costs / ((net_annual_impact / headcount) / 12)` (solo si `net_annual_impact > 0`). El coste one-off total se recupera al ritmo de beneficio neto mensual por empleado, según golden cases.
 
 Reglas:
 
@@ -178,6 +178,7 @@ class HiringSimulatorOutput(BaseModel):
 
 ## 8. Decisiones pendientes
 
+- Implementado: payback según golden cases (`one_off_costs / ((net_annual_impact / headcount) / 12)`), que prevalece sobre la fórmula original de impacto total.
 - Pendiente: bonificaciones de cotización y contratos formativos; validación legal.
 - Pendiente: coste por hora efectiva y absentismo; dataset.
 - Pendiente: productividad por rol y curva de rampa no lineal; dataset.
