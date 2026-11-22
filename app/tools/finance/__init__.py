@@ -2,6 +2,7 @@
 
 from app.tools.finance import (
     break_even,
+    budget_variance,
     business_kpi,
     cashflow_13w,
     discounts,
@@ -13,6 +14,7 @@ from app.tools.finance import (
 
 __all__ = [
     "break_even",
+    "budget_variance",
     "business_kpi",
     "cashflow_13w",
     "discounts",

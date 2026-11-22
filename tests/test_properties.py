@@ -30,6 +30,8 @@ from app.tools.energy.tariff_simulator.schemas import TariffSimulatorInput
 from app.tools.energy.tariff_simulator.tool import simulate_tariffs
 from app.tools.finance.break_even.schemas import BreakEvenInput
 from app.tools.finance.break_even.tool import calculate_break_even
+from app.tools.finance.budget_variance.schemas import BudgetVarianceInput
+from app.tools.finance.budget_variance.tool import budget_variance
 from app.tools.finance.business_kpi.schemas import BusinessKpiInput
 from app.tools.finance.business_kpi.tool import calculate_business_kpi
 from app.tools.finance.cashflow_13w.schemas import Cashflow13wInput
@@ -679,3 +681,41 @@ def test_company_risk_levels_and_signal_order(
     ] == sorted(
         (ranks.get(signal.severity, 3), -signal.date.toordinal()) for signal in output.signals
     )
+
+
+@settings(max_examples=25, deadline=None)
+@given(
+    pairs=st.lists(
+        st.tuples(
+            st.decimals(min_value=Decimal("0"), max_value=Decimal("10000"), places=2),
+            st.decimals(min_value=Decimal("0"), max_value=Decimal("10000"), places=2),
+        ),
+        min_size=1,
+        max_size=10,
+    )
+)
+def test_budget_variance_totals_and_counts(
+    pairs: list[tuple[Decimal, Decimal]],
+) -> None:
+    output = asyncio.run(
+        budget_variance(
+            BudgetVarianceInput.model_validate(
+                {
+                    "lines": [
+                        {"item": f"L{i}", "planned": planned, "actual": actual}
+                        for i, (planned, actual) in enumerate(pairs, start=1)
+                    ]
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    planned_total = quantize_money(sum((planned for planned, _ in pairs), Decimal("0")))
+    actual_total = quantize_money(sum((actual for _, actual in pairs), Decimal("0")))
+    assert output.planned_total == planned_total
+    assert output.actual_total == actual_total
+    assert output.variance_total == quantize_money(actual_total - planned_total)
+    counts = output.count_over_budget + output.count_under_budget + output.count_on_track
+    assert counts == len(pairs)
+    assert sum(line.variance for line in output.lines) == output.variance_total

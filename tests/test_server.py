@@ -57,6 +57,27 @@ def test_rest_tool_returns_envelope() -> None:
     assert body["metadata"]["warnings"] == []
 
 
+def test_rest_v2_finance_budget_variance() -> None:
+    with TestClient(create_app(AuthSettings())) as client:
+        response = client.post(
+            "/api/tools/finance.budget_variance",
+            json={
+                "lines": [
+                    {"item": "Alquiler", "planned": "1000", "actual": "1200"},
+                    {"item": "Nóminas", "planned": "5000", "actual": "4800"},
+                    {"item": "Marketing", "planned": "500", "actual": "0"},
+                ]
+            },
+        )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["tool"] == "finance.budget_variance"
+    assert body["data"]["variance_total"] == "-500.00"
+    assert body["metadata"]["source"] == "user_input"
+    assert body["metadata"]["legal_disclaimer_required"] is True
+
+
 def test_rest_v2_finance_tool_returns_envelope() -> None:
     with TestClient(create_app(AuthSettings())) as client:
         response = client.post(
