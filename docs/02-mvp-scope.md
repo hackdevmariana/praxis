@@ -11,7 +11,7 @@ Este documento define qué se construyó, en qué orden y qué queda fuera. El M
 
 | Fase | Objetivo | Entregable |
 |---|---|---|
-| **Fase 0 — Documentación (completada)** | Cerrar arquitectura, modelos, catálogo y compatibilidades antes de codificar. | `docs/` completo y coherente (43 specs). |
+| **Fase 0 — Documentación (completada)** | Cerrar arquitectura, modelos, catálogo y compatibilidades antes de codificar. | `docs/` completo y coherente (47 specs). |
 | **Fase 1 — MVP (completada)** | Implementar 21 herramientas y el servidor MCP con multi-tenancy. | Backend ejecutable + tests (verificado). |
 | **Fase 2 — v2 (en curso)** | Conectores, routing semántico, canal WhatsApp/Telegram, simuladores. | Finanzas, compras, energía, legal y simuladores deterministas implementados; backlog priorizado. |
 | **Fase 3 — Futuro** | C-Level completo, SaaS por planes, comunidad de herramientas. | Roadmap abierto. |
@@ -50,11 +50,11 @@ Este documento define qué se construyó, en qué orden y qué queda fuera. El M
 
 ### Herramientas documentadas pero fuera del MVP
 
-Sus specs completas (43 en total: 21 MVP, 19 v2 —19 implementadas— y 3 backlog) están en el [índice de herramientas](tools/README.md); [`03-tools-catalog.md`](03-tools-catalog.md) ofrece un resumen por categoría y los criterios de entrada. Incluyen:
+Sus specs completas (47 en total: 21 MVP, 23 v2 —23 implementadas— y 3 backlog) están en el [índice de herramientas](tools/README.md); [`03-tools-catalog.md`](03-tools-catalog.md) ofrece un resumen por categoría y los criterios de entrada. Incluyen:
 
 - **Energía:** PVPC/OMIE horario, horas más baratas, simulador de tarifa, optimizador de potencia, autoconsumo, huella de carbono.
-- **Tesorería y finanzas:** previsor a 13 semanas, escenarios de estrés, DSO/DPO/DIO, cash conversion cycle, factoring.
-- **Datos de empresa avanzados:** EBITDA, cash flow, break-even, ratios, KPIs con semáforos, presupuestos vs. real.
+- **Tesorería y finanzas:** previsor a 13 semanas, vencimientos por factura, factoring, presupuesto vs. real y semáforos KPI; siguen pendientes los escenarios de estrés. DSO/DPO/DIO y CCC están en `finance.business_kpi`.
+- **Datos de empresa avanzados:** EBITDA, cash flow, break-even y ratios; segmentos avanzados pendientes.
 - **Compras:** detector de subidas anómalas, RFP centralizada, registro de ahorro, calendario de renovaciones unificado.
 - **Legal/regulatorio:** concursos (BORME/Registro Concursal), lista de morosos, convenio colectivo, indemnización por despido, obligaciones por CNAE.
 - **RR. HH., ESG, estadística, analítica, marketing, operaciones y calidad** (ideas de backlog sin spec aún).

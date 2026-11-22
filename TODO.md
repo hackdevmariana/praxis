@@ -7,7 +7,7 @@
 
 - [x] Documentos base `docs/00`–`17`.
 - [x] ADRs `001`–`008`.
-- [x] 43 specs de tools (21 MVP + 19 v2 + 3 backlog) enlazadas desde el índice.
+- [x] 47 specs de tools (21 MVP + 23 v2 + 3 backlog) enlazadas desde el índice.
 - [x] Verificación global de enlaces Markdown.
 - [x] Índices `docs/README.md`, `docs/adr/README.md` y `scripts/README.md`.
 - [x] Checker automático de Markdown en CI (`scripts/check_markdown.py`).
@@ -121,7 +121,7 @@
 
 ### Cierre Fase 3
 
-- [x] Decisiones cerradas con defaults en las 43 specs (§8, o §5/§6 en backlog) y convención documentada en `docs/tools/README.md`.
+- [x] Decisiones cerradas con defaults en las 47 specs (§8, o §5/§6 en backlog) y convención documentada en `docs/tools/README.md`.
 - [x] Contradicciones resueltas en `compare_offers`, `datetime.calc`, `validate.spanish_id` y `generate_invoice`.
 
 ## Fase 2 — v2 (en curso)
@@ -134,6 +134,15 @@
 - [x] `finance.cashflow_13w` — previsión semanal a 13 semanas.
 - [x] Tests golden, límites, errores, propiedades y smoke REST para las 4 tools.
 - [x] Specs §8 y catálogo actualizados con las decisiones implementadas.
+
+### Backlog v2 finanzas/tesorería
+
+- [x] `finance.budget_variance` — desviación presupuesto vs. real, ratios y avisos.
+- [x] `finance.kpi_status` — semáforos con umbrales/fallback y dirección del KPI.
+- [x] `finance.invoice_aging` — aging, DSO estimado y cobros futuros como pendientes.
+- [x] `finance.factoring_simulation` — anticipo, reserva, coste y anualización.
+- [x] Tests golden, límites, errores, propiedades y smoke REST para las 4 tools.
+- [x] Specs §8, catálogo y documentación actualizados (44 tools / 47 specs).
 
 ### Compras v2
 

@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **40 herramientas implementadas** (21 MVP y 19 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 43 specs (21 MVP, 19 v2 —19 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **44 herramientas implementadas** (21 MVP y 23 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 47 specs (21 MVP, 23 v2 —23 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -190,6 +190,38 @@ Previsión de tesorería a 13 semanas a partir de flujos agregados.
 - `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `business`
 - Listas de exactamente 13 importes no negativos; `opening_balance` puede ser negativo; ver [spec](tools/finance/cashflow_13w.md).
 - Salida: saldo semanal, `end_balance`, `min_balance`, `min_week` y `weeks_with_negative_balance`.
+
+### `finance.budget_variance` — v0.1.0 (v2)
+
+Desviación de partidas presupuestadas frente a importes reales.
+
+- `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `business`
+- `variance = actual - planned`; positivo es sobrepresupuesto; ver [spec](tools/finance/budget_variance.md).
+- Salida: desviación, ratio y estado por partida, totales y conteo de avisos (`undefined_ratio` si `planned = 0`).
+
+### `finance.kpi_status` — v0.1.0 (v2)
+
+Semáforo de KPIs con umbrales explícitos o banda implícita alrededor del objetivo.
+
+- `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `business`
+- `direction` define si el valor alto es mejor; `gap_to_target` positivo significa mejor que el objetivo; ver [spec](tools/finance/kpi_status.md).
+- Salida: estado por KPI y `signal` global; sin umbrales ni target, `signal = null`.
+
+### `finance.invoice_aging` — v0.1.0 (v2)
+
+Aging de facturas, cobros esperados y DSO estimado desde fechas aportadas.
+
+- `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `business`
+- Pagada solo si `paid_date <= reference_date`; buckets `current`, `1-30`, `31-60`, `61-90` y `90+`; ver [spec](tools/finance/invoice_aging.md).
+- Salida: importes y recuentos por bucket, `dso_estimate`, totales y avisos.
+
+### `finance.factoring_simulation` — v0.1.0 (v2)
+
+Simulación determinista de cesión de facturas con anticipo, reserva y coste anualizado.
+
+- `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `business`
+- Comisión sobre el importe total; cuota mensual por meses iniciados; ver [spec](tools/finance/factoring_simulation.md).
+- Salida: `day0_proceeds`, `reserve_amount`, `final_proceeds`, `cost_pct`, `effective_annual_cost_pct` y avisos.
 
 ---
 
@@ -736,13 +768,13 @@ Salida: `{ annual_generation_kwh, self_consumed_kwh, exported_kwh, first_year_sa
 
 ## Backlog documentado
 
-Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las diecinueve tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
+Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las veintitrés tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
 
 | Categoría | Ejemplos (aspiracionales; solo algunos tienen spec) | Estado |
 |---|---|---|
 | Energía | optimizador de potencia, agregación horaria de OMIE, precios mayoristas de gas | v2 |
-| Tesorería | escenarios de estrés, factoring, vencimientos por factura | v2 |
-| Finanzas empresa | ratios avanzados, presupuestos vs. real, KPIs con semáforos, segmentos | v2 |
+| Tesorería | escenarios de estrés | v2 |
+| Finanzas empresa | ratios avanzados, segmentos | v2 |
 | Compras | comparación multi-divisa con normalización fiscal avanzada, portal de recepción de ofertas, envío de invitaciones RFP | v2 |
 | Legal/regulatorio | lista de morosos, obligaciones por CNAE | v2 (pendiente de fuentes) |
 | RR. HH. | vacaciones, absentismo, coste laboral, rotación | backlog |
@@ -753,4 +785,4 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 43 specs (21 MVP, 19 v2 —19 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 47 specs (21 MVP, 23 v2 —23 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.

@@ -109,7 +109,7 @@ tool: dominio.accion
 
 ### Extras v2
 
-Las cuatro tools de finanzas determinista, las cuatro de compras, las seis de energía y las cinco de legal/sim v2 ya están implementadas; las 19 specs v2 están cerradas en código.
+Las ocho tools de finanzas/tesorería, las cuatro de compras, las seis de energía y las cinco de legal/sim v2 ya están implementadas; las 23 specs v2 están cerradas en código.
 
 | Tool | Spec |
 |---|---|
@@ -123,6 +123,10 @@ Las cuatro tools de finanzas determinista, las cuatro de compras, las seis de en
 | `finance.ebitda` | [`finance/ebitda.md`](finance/ebitda.md) |
 | `finance.cashflow_13w` | [`finance/cashflow_13w.md`](finance/cashflow_13w.md) |
 | `finance.break_even` | [`finance/break_even.md`](finance/break_even.md) |
+| `finance.budget_variance` | [`finance/budget_variance.md`](finance/budget_variance.md) |
+| `finance.kpi_status` | [`finance/kpi_status.md`](finance/kpi_status.md) |
+| `finance.invoice_aging` | [`finance/invoice_aging.md`](finance/invoice_aging.md) |
+| `finance.factoring_simulation` | [`finance/factoring_simulation.md`](finance/factoring_simulation.md) |
 | `procurement.detect_price_increase` | [`procurement/detect_price_increase.md`](procurement/detect_price_increase.md) |
 | `procurement.savings_ledger` | [`procurement/savings_ledger.md`](procurement/savings_ledger.md) |
 | `procurement.rfp_generation` | [`procurement/rfp_generation.md`](procurement/rfp_generation.md) |
