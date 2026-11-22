@@ -40,6 +40,8 @@ from app.tools.finance.discounts.schemas import DiscountsInput
 from app.tools.finance.discounts.tool import calculate_discounts
 from app.tools.finance.ebitda.schemas import EbitdaInput
 from app.tools.finance.ebitda.tool import calculate_ebitda
+from app.tools.finance.kpi_status.schemas import KpiStatusInput
+from app.tools.finance.kpi_status.tool import kpi_status
 from app.tools.finance.loan_schedule.schemas import LoanInput
 from app.tools.finance.loan_schedule.tool import loan_schedule
 from app.tools.finance.vat.schemas import VatInput
@@ -719,3 +721,48 @@ def test_budget_variance_totals_and_counts(
     counts = output.count_over_budget + output.count_under_budget + output.count_on_track
     assert counts == len(pairs)
     assert sum(line.variance for line in output.lines) == output.variance_total
+
+
+@settings(max_examples=25, deadline=None)
+@given(
+    kpis=st.lists(
+        st.tuples(
+            st.decimals(min_value=Decimal("-1000"), max_value=Decimal("1000"), places=2),
+            st.decimals(min_value=Decimal("-1000"), max_value=Decimal("1000"), places=2),
+            st.booleans(),
+        ),
+        min_size=1,
+        max_size=10,
+    )
+)
+def test_kpi_status_counts_and_gap_sign(
+    kpis: list[tuple[Decimal, Decimal, bool]],
+) -> None:
+    output = asyncio.run(
+        kpi_status(
+            KpiStatusInput.model_validate(
+                {
+                    "kpis": [
+                        {
+                            "name": f"kpi_{index}",
+                            "value": value,
+                            "target": target,
+                            "direction": ("higher_is_better" if higher else "lower_is_better"),
+                        }
+                        for index, (value, target, higher) in enumerate(kpis, start=1)
+                    ]
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    counts = output.green_count + output.yellow_count + output.red_count + output.unclassified_count
+    assert counts == len(kpis)
+    assert all(item.signal in {"green", "yellow", "red"} for item in output.kpis)
+    for item in output.kpis:
+        assert item.gap_to_target is not None
+        if item.signal == "green":
+            assert item.gap_to_target >= 0
+        else:
+            assert item.gap_to_target < 0

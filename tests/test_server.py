@@ -57,6 +57,21 @@ def test_rest_tool_returns_envelope() -> None:
     assert body["metadata"]["warnings"] == []
 
 
+def test_rest_v2_finance_kpi_status() -> None:
+    with TestClient(create_app(AuthSettings())) as client:
+        response = client.post(
+            "/api/tools/finance.kpi_status",
+            json={"kpis": [{"name": "growth", "value": "12", "target": "10"}]},
+        )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["tool"] == "finance.kpi_status"
+    assert body["data"]["kpis"][0]["signal"] == "green"
+    assert body["metadata"]["result_type"] == "analysis"
+    assert body["metadata"]["legal_disclaimer_required"] is True
+
+
 def test_rest_v2_finance_budget_variance() -> None:
     with TestClient(create_app(AuthSettings())) as client:
         response = client.post(
