@@ -40,6 +40,8 @@ from app.tools.finance.discounts.schemas import DiscountsInput
 from app.tools.finance.discounts.tool import calculate_discounts
 from app.tools.finance.ebitda.schemas import EbitdaInput
 from app.tools.finance.ebitda.tool import calculate_ebitda
+from app.tools.finance.invoice_aging.schemas import InvoiceAgingInput
+from app.tools.finance.invoice_aging.tool import invoice_aging
 from app.tools.finance.kpi_status.schemas import KpiStatusInput
 from app.tools.finance.kpi_status.tool import kpi_status
 from app.tools.finance.loan_schedule.schemas import LoanInput
@@ -766,3 +768,48 @@ def test_kpi_status_counts_and_gap_sign(
             assert item.gap_to_target >= 0
         else:
             assert item.gap_to_target < 0
+
+
+@settings(max_examples=25, deadline=None)
+@given(
+    invoices=st.lists(
+        st.tuples(
+            st.decimals(min_value=Decimal("0"), max_value=Decimal("10000"), places=2),
+            st.integers(min_value=-100, max_value=200),
+        ),
+        min_size=1,
+        max_size=10,
+    )
+)
+def test_invoice_aging_bucket_totals_and_dso(
+    invoices: list[tuple[Decimal, int]],
+) -> None:
+    reference_date = date(2026, 11, 13)
+    output = asyncio.run(
+        invoice_aging(
+            InvoiceAgingInput.model_validate(
+                {
+                    "reference_date": reference_date,
+                    "invoices": [
+                        {
+                            "invoice_id": f"F{index}",
+                            "amount": amount,
+                            "issue_date": reference_date + timedelta(days=offset - 30),
+                            "due_date": reference_date + timedelta(days=offset),
+                        }
+                        for index, (amount, offset) in enumerate(invoices, start=1)
+                    ],
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    assert sum(bucket.count for bucket in output.buckets) == len(invoices)
+    bucket_total = sum((bucket.total for bucket in output.buckets), Decimal("0"))
+    assert bucket_total == output.outstanding_total
+    assert output.paid_count == 0
+    total = quantize_money(sum((amount for amount, _ in invoices), Decimal("0")))
+    assert output.total_invoiced == total
+    expected_dso = None if total == 0 else quantize_money(output.outstanding_total / total * 365)
+    assert output.dso_estimate == expected_dso

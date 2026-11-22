@@ -57,6 +57,37 @@ def test_rest_tool_returns_envelope() -> None:
     assert body["metadata"]["warnings"] == []
 
 
+def test_rest_v2_finance_invoice_aging() -> None:
+    with TestClient(create_app(AuthSettings())) as client:
+        response = client.post(
+            "/api/tools/finance.invoice_aging",
+            json={
+                "reference_date": "2026-11-13",
+                "invoices": [
+                    {
+                        "invoice_id": "A",
+                        "amount": "1000",
+                        "issue_date": "2026-11-01",
+                        "due_date": "2026-11-20",
+                    },
+                    {
+                        "invoice_id": "B",
+                        "amount": "500",
+                        "issue_date": "2026-09-15",
+                        "due_date": "2026-10-15",
+                    },
+                ],
+            },
+        )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["tool"] == "finance.invoice_aging"
+    assert body["data"]["outstanding_total"] == "1500.00"
+    assert body["data"]["overdue_total"] == "500.00"
+    assert body["metadata"]["source"] == "user_input"
+
+
 def test_rest_v2_finance_kpi_status() -> None:
     with TestClient(create_app(AuthSettings())) as client:
         response = client.post(
