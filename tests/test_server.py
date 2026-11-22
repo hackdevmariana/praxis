@@ -57,6 +57,27 @@ def test_rest_tool_returns_envelope() -> None:
     assert body["metadata"]["warnings"] == []
 
 
+def test_rest_v2_finance_factoring_simulation() -> None:
+    with TestClient(create_app(AuthSettings())) as client:
+        response = client.post(
+            "/api/tools/finance.factoring_simulation",
+            json={
+                "invoice_amount": "10000",
+                "advance_pct": "80",
+                "fee_pct": "2",
+                "term_days": 60,
+                "monthly_fee": "10",
+            },
+        )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["tool"] == "finance.factoring_simulation"
+    assert body["data"]["final_proceeds"] == "9780.00"
+    assert body["data"]["effective_annual_cost_pct"] == "13.38"
+    assert body["metadata"]["source"] == "user_input"
+
+
 def test_rest_v2_finance_invoice_aging() -> None:
     with TestClient(create_app(AuthSettings())) as client:
         response = client.post(

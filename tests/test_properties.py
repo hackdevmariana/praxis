@@ -40,6 +40,8 @@ from app.tools.finance.discounts.schemas import DiscountsInput
 from app.tools.finance.discounts.tool import calculate_discounts
 from app.tools.finance.ebitda.schemas import EbitdaInput
 from app.tools.finance.ebitda.tool import calculate_ebitda
+from app.tools.finance.factoring_simulation.schemas import FactoringSimulationInput
+from app.tools.finance.factoring_simulation.tool import factoring_simulation
 from app.tools.finance.invoice_aging.schemas import InvoiceAgingInput
 from app.tools.finance.invoice_aging.tool import invoice_aging
 from app.tools.finance.kpi_status.schemas import KpiStatusInput
@@ -813,3 +815,41 @@ def test_invoice_aging_bucket_totals_and_dso(
     assert output.total_invoiced == total
     expected_dso = None if total == 0 else quantize_money(output.outstanding_total / total * 365)
     assert output.dso_estimate == expected_dso
+
+
+@settings(max_examples=25, deadline=None)
+@given(
+    invoice_amount=st.decimals(min_value=Decimal("1"), max_value=Decimal("10000"), places=2),
+    advance_pct=st.decimals(min_value=Decimal("1"), max_value=Decimal("100"), places=2),
+    fee_pct=st.decimals(min_value=Decimal("0"), max_value=Decimal("100"), places=2),
+    term_days=st.integers(min_value=1, max_value=365),
+    monthly_fee=st.decimals(min_value=Decimal("0"), max_value=Decimal("100"), places=2),
+)
+def test_factoring_proceeds_reconcile_with_cost(
+    invoice_amount: Decimal,
+    advance_pct: Decimal,
+    fee_pct: Decimal,
+    term_days: int,
+    monthly_fee: Decimal,
+) -> None:
+    output = asyncio.run(
+        factoring_simulation(
+            FactoringSimulationInput.model_validate(
+                {
+                    "invoice_amount": invoice_amount,
+                    "advance_pct": advance_pct,
+                    "fee_pct": fee_pct,
+                    "term_days": term_days,
+                    "monthly_fee": monthly_fee,
+                }
+            ),
+            CTX,
+        )
+    ).data
+
+    assert output.final_proceeds == quantize_money(output.invoice_amount - output.total_cost)
+    reconcilied = output.day0_proceeds + output.reserve_amount - output.monthly_fee_total
+    assert reconcilied == output.final_proceeds
+    assert output.cost_pct >= 0
+    assert output.effective_annual_cost_pct >= 0
+    assert output.months_billed == (term_days + 29) // 30
