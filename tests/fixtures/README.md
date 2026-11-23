@@ -11,5 +11,9 @@ Snapshots usados por los tests; no son datos reales de clientes.
 | `invoice-F-2026-0042.pdf` | Factura PDF mínima: Suministros García S.L., base 165,00, IVA 34,65, total 199,65 EUR. | Extracción y escenarios Hotel/Polígono. |
 | `invoice-blank.pdf` | PDF de una página sin texto extraíble. | Caso sin datos / baja confianza. |
 | `invoice-mismatch.pdf` | Factura con total inconsistente (subtotal 100,00, IVA 21,00, total 122,00). | Caso de discrepancia y revisión. |
+| `gocardless-transactions.json` | Movimientos `booked`/`pending` sintéticos de noviembre 2026 con saldo neto 1554,30 EUR. | `test_finance_bank_transactions.py` (respuesta simulada de GoCardless). |
+| `holded-accounting-accounts.json` | Plan de cuentas sintético con cuentas 4300, 4100 y 7000. | `test_finance_accounting_snapshot.py`. |
+| `holded-ledger-page-1.json` | Primera página de apuntes Holded con `has_more=true` y cursor `next-page`. | `test_finance_accounting_snapshot.py`. |
+| `holded-ledger-page-2.json` | Segunda y última página de apuntes Holded con 5 apuntes acumulados. | `test_finance_accounting_snapshot.py`. |
 
 No hay script generador: estos ficheros se mantienen manualmente.

@@ -178,10 +178,33 @@
 - [x] Specs §8 y catálogo actualizados con las decisiones implementadas.
 - [x] `legal.company_risk` con snapshot local de señales BORME/Registro Concursal, pesos y matching por CIF/nombre; scraping y validación legal pendientes.
 
+### Routing determinista v2
+
+- [x] Paquete `channels/` separado de `praxis-core` con `intents.yaml`, esquemas Pydantic, normalización, entidades y router regex → fuzzy.
+- [x] Endpoint `POST /api/gateway/v1/messages` sobre `app.main.create_app`, con `channel="gateway"` en auditoría.
+- [x] Formateo determinista con Babel y respuesta `text` derivada solo de la tool envelope.
+- [x] Tests y evals con umbrales ≥ 95 % tool, ≥ 90 % entidades y cero falsos positivos en tools efectivas.
+- [x] Documentación en `docs/04-routing.md`, `docs/08-formatting.md`, `docs/15-testing-and-evals.md` y `README.md`.
+
+### Conectores sandbox v2
+
+- [x] `finance.bank_transactions` — movimientos `booked` de GoCardless con caché de 5 min, totales y metadatos de connector.
+- [x] `finance.accounting_snapshot` — cuentas y apuntes de Holded con paginación por `cursor` y totales debe/haber.
+- [x] Adaptadores fail-closed con variables `PRAXIS_BANK_ADAPTER` y `PRAXIS_ACCOUNTING_ADAPTER`, fixtures `respx` y mapeo de errores 401/403/429.
+- [x] Tests, specs §8, catálogo y documentación actualizados (46 tools / 49 specs).
+
+### Semantic-router y delegación v2
+
+- [x] `channels/config.py` con ajustes opt-in y fail-closed para semantic-router y fallback.
+- [x] `channels/semantic.py` con `fastembed` opcional, `intfloat/multilingual-e5-small`, prefijos E5, similitud coseno y respaldo nativo.
+- [x] Router regex → fuzzy → semantic con `MatchMethod.semantic` y `ExecutionMethod.semantic`.
+- [x] `GatewayResponse.fallback` con catálogo de tools de solo lectura y sin llamada LLM server-side.
+- [x] Tests con embedder falso, umbral/empate/fail-closed y catálogo sin tools efectivas.
+- [x] Documentación, variables de entorno y ADR-009 actualizados.
+
 ### Pendiente del roadmap v2
 
-- [ ] Conectores contables y bancarios (PSD2) para KPIs sobre datos reales del tenant.
-- [ ] Routing semántico y gateway WhatsApp/Telegram.
+- [ ] Webhooks WhatsApp/Telegram de solo lectura.
 - [ ] S3/MinIO, OIDC y simuladores `praxis-sim`.
 
 ## Huecos y decisiones pendientes

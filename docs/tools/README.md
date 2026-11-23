@@ -109,7 +109,7 @@ tool: dominio.accion
 
 ### Extras v2
 
-Las ocho tools de finanzas/tesorería, las cuatro de compras, las seis de energía y las cinco de legal/sim v2 ya están implementadas; las 23 specs v2 están cerradas en código.
+Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energía y las cinco de legal/sim v2 ya están implementadas; las 25 specs v2 están cerradas en código.
 
 | Tool | Spec |
 |---|---|
@@ -127,6 +127,8 @@ Las ocho tools de finanzas/tesorería, las cuatro de compras, las seis de energ�
 | `finance.kpi_status` | [`finance/kpi_status.md`](finance/kpi_status.md) |
 | `finance.invoice_aging` | [`finance/invoice_aging.md`](finance/invoice_aging.md) |
 | `finance.factoring_simulation` | [`finance/factoring_simulation.md`](finance/factoring_simulation.md) |
+| `finance.bank_transactions` | [`finance/bank_transactions.md`](finance/bank_transactions.md) |
+| `finance.accounting_snapshot` | [`finance/accounting_snapshot.md`](finance/accounting_snapshot.md) |
 | `procurement.detect_price_increase` | [`procurement/detect_price_increase.md`](procurement/detect_price_increase.md) |
 | `procurement.savings_ledger` | [`procurement/savings_ledger.md`](procurement/savings_ledger.md) |
 | `procurement.rfp_generation` | [`procurement/rfp_generation.md`](procurement/rfp_generation.md) |

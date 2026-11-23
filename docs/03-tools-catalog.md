@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **44 herramientas implementadas** (21 MVP y 23 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 47 specs (21 MVP, 23 v2 —23 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **46 herramientas implementadas** (21 MVP y 25 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 49 specs (21 MVP, 25 v2 —25 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -24,7 +24,7 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Dominio | Tools |
 |---|---|
 | Fechas | [`datetime.calc`](tools/datetime/calc.md), [`datetime.business_days`](tools/datetime/business_days.md), [`calendar.deadline_remaining`](tools/calendar/deadline_remaining.md) |
-| Finanzas | [`finance.vat`](tools/finance/vat.md), [`finance.margin`](tools/finance/margin.md), [`finance.loan_schedule`](tools/finance/loan_schedule.md), [`finance.discounts`](tools/finance/discounts.md), [`finance.business_kpi`](tools/finance/business_kpi.md), [`finance.ebitda`](tools/finance/ebitda.md), [`finance.break_even`](tools/finance/break_even.md), [`finance.cashflow_13w`](tools/finance/cashflow_13w.md) |
+| Finanzas | [`finance.vat`](tools/finance/vat.md), [`finance.margin`](tools/finance/margin.md), [`finance.loan_schedule`](tools/finance/loan_schedule.md), [`finance.discounts`](tools/finance/discounts.md), [`finance.business_kpi`](tools/finance/business_kpi.md), [`finance.ebitda`](tools/finance/ebitda.md), [`finance.break_even`](tools/finance/break_even.md), [`finance.cashflow_13w`](tools/finance/cashflow_13w.md), [`finance.budget_variance`](tools/finance/budget_variance.md), [`finance.kpi_status`](tools/finance/kpi_status.md), [`finance.invoice_aging`](tools/finance/invoice_aging.md), [`finance.factoring_simulation`](tools/finance/factoring_simulation.md), [`finance.bank_transactions`](tools/finance/bank_transactions.md), [`finance.accounting_snapshot`](tools/finance/accounting_snapshot.md) |
 | Validación | [`validate.spanish_id`](tools/validate/spanish_id.md), [`validate.iban`](tools/validate/iban.md), [`validate.email_phone`](tools/validate/email_phone.md), [`units.convert`](tools/units/convert.md) |
 | Datos externos | [`currency.convert`](tools/currency/convert.md), [`weather.forecast`](tools/weather/forecast.md), [`geo.geocode`](tools/geo/geocode.md) |
 | Compras | [`procurement.tpv_savings`](tools/procurement/tpv_savings.md), [`procurement.compare_offers`](tools/procurement/compare_offers.md), [`procurement.detect_price_increase`](tools/procurement/detect_price_increase.md), [`procurement.savings_ledger`](tools/procurement/savings_ledger.md), [`procurement.renewal_calendar`](tools/procurement/renewal_calendar.md), [`procurement.rfp_generation`](tools/procurement/rfp_generation.md) |
@@ -222,6 +222,22 @@ Simulación determinista de cesión de facturas con anticipo, reserva y coste an
 - `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `business`
 - Comisión sobre el importe total; cuota mensual por meses iniciados; ver [spec](tools/finance/factoring_simulation.md).
 - Salida: `day0_proceeds`, `reserve_amount`, `final_proceeds`, `cost_pct`, `effective_annual_cost_pct` y avisos.
+
+### `finance.bank_transactions` — v0.1.0 (v2)
+
+Movimientos bancarios contabilizados de una cuenta de GoCardless en modo sandbox.
+
+- `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `sensitive`
+- Solo `booked`; caché de 5 min por tenant, cuenta y rango; ver [spec](tools/finance/bank_transactions.md).
+- Salida: movimientos, totales de entrada/salida, saldo neto, `last_updated` y avisos.
+
+### `finance.accounting_snapshot` — v0.1.0 (v2)
+
+Instantánea del plan de cuentas y los apuntes de Holded para un periodo.
+
+- `read_only: true`, `idempotent: true` · Permiso: `finance.read` · Clasificación: `business`
+- Paginación por `cursor` con `limit=200`; ver [spec](tools/finance/accounting_snapshot.md).
+- Salida: cuentas, apuntes, totales debe/haber, saldo neto y estado de paginación.
 
 ---
 
@@ -768,7 +784,7 @@ Salida: `{ annual_generation_kwh, self_consumed_kwh, exported_kwh, first_year_sa
 
 ## Backlog documentado
 
-Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las veintitrés tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
+Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las veinticinco tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
 
 | Categoría | Ejemplos (aspiracionales; solo algunos tienen spec) | Estado |
 |---|---|---|
@@ -785,4 +801,4 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 47 specs (21 MVP, 23 v2 —23 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 49 specs (21 MVP, 25 v2 —25 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.

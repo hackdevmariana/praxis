@@ -18,8 +18,14 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - 3 tools v2 de energía con datos externos: `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie`; spec `energy.omie` y capturas reales ESIOS/OMIE en tests.
 - 5 tools v2 de legal y simulación: `legal.severance_calc`, `legal.collective_agreement` (con snapshot local REGCON), `legal.company_risk` (con snapshot local BORME/Concursal), `sim.hiring_simulator` y `sim.solar_payback`.
 - 4 tools v2 de finanzas/tesorería: `finance.budget_variance`, `finance.kpi_status`, `finance.invoice_aging` y `finance.factoring_simulation`.
+- Gateway determinista en `channels/` con `intents.yaml`, router regex → fuzzy, extracción de entidades, endpoint `POST /api/gateway/v1/messages` y 5 intenciones de solo lectura.
+- 2 tools v2 con conectores sandbox: `finance.bank_transactions` (GoCardless) y `finance.accounting_snapshot` (Holded).
+- Adaptadores fail-closed de GoCardless y Holded configurables por entorno, con caché TTL, paginación, mapeo de errores y specs dedicadas.
+- Semantic-router local opcional en el gateway (`fastembed` + `intfloat/multilingual-e5-small`) y catálogo de delegación al arnés sin llamada LLM server-side.
 
 ### Changed
+
+- Configuración de Ruff, Pyright y cobertura ampliada a `channels/`.
 
 ### Deprecated
 

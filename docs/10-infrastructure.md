@@ -19,6 +19,7 @@ version: 0.1.0
 | Servidor ASGI | `uvicorn[standard]`; `granian` *(objetivo producción)* |
 | Config | Variables de entorno / `.env` leídas en código; `pydantic-settings` *(objetivo)* |
 | Calidad | `uv`, `ruff`, `pyright`, `pytest` |
+| Gateway v2 | `rapidfuzz`; `fastembed` opcional vía extra `gateway` para embeddings locales |
 | Contenedores | Docker Compose (VPS) |
 
 ## Entornos
@@ -50,7 +51,7 @@ services:
 
 ## Configuración (`.env`)
 
-Variables principales (nunca en git). La aplicación lee autenticación, `DATABASE_URL` y los flags de adaptadores reales; si no se activan, los providers permanecen no configurados y las tools fallan cerrado:
+Variables principales (nunca en git). La aplicación lee autenticación, `DATABASE_URL`, los flags de adaptadores reales y los ajustes opt-in del gateway; si no se activan, los providers permanecen no configurados, el gateway usa solo regex/fuzzy y las tools fallan cerrado:
 
 ```txt
 PRAXIS_ENV=production
@@ -67,6 +68,14 @@ PRAXIS_JWT_AUDIENCE=praxis-mcp
 PRAXIS_JWT_EXPIRES_MINUTES=30
 PRAXIS_API_KEYS_FILE=/etc/praxis/api_keys.json
 
+# Gateway v2 (opt-in; instalar con `uv sync --extra gateway`)
+PRAXIS_ROUTING_SEMANTIC=fastembed
+PRAXIS_ROUTING_EMBEDDING_MODEL=intfloat/multilingual-e5-small
+PRAXIS_ROUTING_SEMANTIC_THRESHOLD=0.78
+PRAXIS_ROUTING_SEMANTIC_TIE_MARGIN=0.02
+PRAXIS_ROUTING_EMBEDDING_CACHE_DIR=/var/lib/praxis/embeddings
+PRAXIS_GATEWAY_LLM_FALLBACK=delegated
+
 # APIs externas (por instalación)
 OPEN_METEO_BASE_URL=https://api.open-meteo.com/v1
 CARTOCIUDAD_BASE_URL=https://www.cartociudad.es/geocoder/api
@@ -78,6 +87,19 @@ GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
 GOOGLE_REFRESH_TOKEN=...
 GOOGLE_TOKEN_URL=https://oauth2.googleapis.com/token
+
+# Banca y contabilidad (sandbox; credenciales por instalación)
+PRAXIS_BANK_ADAPTER=gocardless
+PRAXIS_GOCARDLESS_ACCESS_TOKEN=...
+PRAXIS_GOCARDLESS_BASE_URL=https://bankaccountdata.gocardless.com
+PRAXIS_GOCARDLESS_CURRENCY=EUR
+PRAXIS_GOCARDLESS_TIMEOUT=10
+PRAXIS_ACCOUNTING_ADAPTER=holded
+PRAXIS_HOLDED_API_KEY=...
+PRAXIS_HOLDED_BASE_URL=https://api.holded.com
+PRAXIS_HOLDED_CURRENCY=EUR
+PRAXIS_HOLDED_MAX_PAGES=10
+PRAXIS_HOLDED_TIMEOUT=10
 
 # Persistencia de integraciones
 PRAXIS_EVENT_REPOSITORY=sql

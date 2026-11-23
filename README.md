@@ -13,7 +13,9 @@ Su valor no es la cantidad de herramientas, sino que cada resultado responda de 
 
 ## Estado
 
-**Fase 2 — v2 (en curso).** Las 21 tools del MVP, 8 tools v2 de finanzas/tesorería (`finance.business_kpi`, `finance.ebitda`, `finance.break_even`, `finance.cashflow_13w`, `finance.budget_variance`, `finance.kpi_status`, `finance.invoice_aging` y `finance.factoring_simulation`), 4 tools v2 de compras (`procurement.detect_price_increase`, `procurement.savings_ledger`, `procurement.renewal_calendar` y `procurement.rfp_generation`) y 6 tools v2 de energía (`energy.carbon_footprint`, `energy.tariff_simulator`, `energy.self_consumption_payback`, `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie`) y 5 tools v2 de legal/sim (`legal.severance_calc`, `legal.collective_agreement`, `legal.company_risk`, `sim.hiring_simulator` y `sim.solar_payback`) están registradas y expuestas por REST y MCP; el toolchain, la autenticación, el control de toolsets por tenant, la idempotencia y el registro de ejecución funcionan con stores en memoria o SQLAlchemy protegidos por RLS. El esquema, el seeder demo y los defaults §8 del MVP están cerrados. Los adaptadores reales de Google Calendar, OCR, renderizado PDF, almacenamiento de documentos, repositorio de contratos, notificación SMTP y repositorios SQL de ahorros/renovaciones ya están disponibles; siguen pendientes la validación legal, el QR v3 y el resto del roadmap v2. El estado detallado está en [`TODO.md`](TODO.md) y el alcance canónico en [`docs/02-mvp-scope.md`](docs/02-mvp-scope.md).
+**Fase 2 — v2 (en curso).** Las 21 tools del MVP, 10 tools v2 de finanzas/tesorería (`finance.business_kpi`, `finance.ebitda`, `finance.break_even`, `finance.cashflow_13w`, `finance.budget_variance`, `finance.kpi_status`, `finance.invoice_aging`, `finance.factoring_simulation`, `finance.bank_transactions` y `finance.accounting_snapshot`)
+, 4 tools v2 de compras (`procurement.detect_price_increase`, `procurement.savings_ledger`, `procurement.renewal_calendar` y `procurement.rfp_generation`) y 6 tools v2 de energía (`energy.carbon_footprint`, `energy.tariff_simulator`, `energy.self_consumption_payback`, `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie`) y 5 tools v2 de legal/sim (`legal.severance_calc`, `legal.collective_agreement`, `legal.company_risk`, `sim.hiring_simulator` y `sim.solar_payback`) están registradas y expuestas por REST y MCP; el toolchain, la autenticación, el control de toolsets por tenant, la idempotencia y el registro de ejecución funcionan con stores en memoria o SQLAlchemy protegidos por RLS. El esquema, el seeder demo y los defaults §8 del MVP están cerrados. Los adaptadores reales de Google Calendar, GoCardless, Holded, OCR, renderizado PDF, almacenamiento de documentos, repositorio de contratos, notificación SMTP y repositorios SQL de ahorros/renovaciones ya están disponibles; siguen pendientes la validación legal, el QR v3 y el resto del roadmap v2.
+ El estado detallado está en [`TODO.md`](TODO.md) y el alcance canónico en [`docs/02-mvp-scope.md`](docs/02-mvp-scope.md).
 
 ## Arquitectura en una frase
 
@@ -55,7 +57,7 @@ curl http://127.0.0.1:8000/health
 # {"status":"ok","service":"praxis","version":"0.1.0","tools":44}
 ```
 
-El catálogo incluye 44 tools (21 del MVP y 23 v2) y se puede invocar por REST:
+El catálogo incluye 46 tools (21 del MVP y 25 v2) y se puede invocar por REST:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/tools/finance.vat \
@@ -64,6 +66,26 @@ curl -X POST http://127.0.0.1:8000/api/tools/finance.vat \
 ```
 
 El servidor MCP (streamable HTTP) escucha en `http://127.0.0.1:8000/mcp`.
+
+El gateway determinista se ejecuta como app separada y resuelve un subconjunto de frases en español sin LLM:
+
+```bash
+uv run uvicorn channels.main:app --reload --port 8001
+curl -X POST http://127.0.0.1:8001/api/gateway/v1/messages \
+  -H "Content-Type: application/json" \
+  -d '{"message":"¿cuánto es el IVA de 1500?"}'
+```
+
+Las intenciones se definen en [`intents.yaml`](intents.yaml) y solo invocan tools de lectura. El nivel semántico local y el catálogo de delegación al arnés son opcionales:
+
+```bash
+uv sync --extra gateway
+PRAXIS_ROUTING_SEMANTIC=fastembed \
+PRAXIS_GATEWAY_LLM_FALLBACK=delegated \
+uv run uvicorn channels.main:app --reload --port 8001
+```
+
+Ver [`docs/04-routing.md`](docs/04-routing.md).
 
 ### Base de datos
 
@@ -99,7 +121,7 @@ Las tools con efectos exigen `X-PRAXIS-Confirm: true`. Ver [`07-security.md`](do
 uv run ruff check .
 uv run ruff format --check .
 uv run pyright
-uv run pytest -q --cov=app --cov-report=term-missing
+uv run pytest -q --cov=app --cov=channels --cov-report=term-missing
 uv run pytest -q -m integration  # se omite si no hay Docker; se ejecuta en CI
 ```
 
@@ -107,13 +129,15 @@ CI ejecuta lint, formato, tipos, tests y umbrales de cobertura: ≥ 80 % global 
 
 ### Adaptadores reales
 
-`calendar.*`, `documents.*` y `alerts.contract_renewal` siguen fallando cerrado si no se activan: devuelven `connector_not_connected`, `provider_unavailable` o `contract_not_found`. Los adaptadores reales se instalan en `create_app` desde `app/providers/adapters.py`:
+`calendar.*`, `documents.*`, `alerts.contract_renewal`, `finance.bank_transactions` y `finance.accounting_snapshot` siguen fallando cerrado si no se activan: devuelven `connector_not_connected`, `provider_unavailable` o `contract_not_found`. Los adaptadores reales se instalan en `create_app` desde `app/providers/adapters.py`:
 
 ```bash
 export PRAXIS_CALENDAR_ADAPTER=google GOOGLE_REFRESH_TOKEN=...  # OAuth + espejo SQL
 export PRAXIS_EVENT_REPOSITORY=sql PRAXIS_CONTRACT_REPOSITORY=sql PRAXIS_ALERT_REPOSITORY=sql
 export PRAXIS_DOCUMENTS_ADAPTER=local PRAXIS_PDF_RENDERER=weasyprint
 export PRAXIS_OCR_ADAPTER=tesseract PRAXIS_ALERT_NOTIFIER=smtp SMTP_HOST=...
+export PRAXIS_BANK_ADAPTER=gocardless PRAXIS_GOCARDLESS_ACCESS_TOKEN=...
+export PRAXIS_ACCOUNTING_ADAPTER=holded PRAXIS_HOLDED_API_KEY=...
 ```
 
 Las credenciales, binarios del sistema (`tesseract`, librerías nativas de WeasyPrint) y el directorio de documentos deben provisionarse por entorno; el inventario completo está en [`.env.example`](.env.example) y [`docs/10-infrastructure.md`](docs/10-infrastructure.md). Sin flags, los tests de escenarios instalan adaptadores falsos.
@@ -125,7 +149,7 @@ Las credenciales, binarios del sistema (`tesseract`, librerías nativas de Weasy
 - [`00-overview.md`](docs/00-overview.md) — qué es PRAXIS, por qué y para quién.
 - [`01-architecture.md`](docs/01-architecture.md) — verticales, capas y flujo de ejecución.
 - [`02-mvp-scope.md`](docs/02-mvp-scope.md) — alcance, herramientas y criterios de corte.
-- [`03-tools-catalog.md`](docs/03-tools-catalog.md) — catálogo de las 44 herramientas implementadas y backlog.
+- [`03-tools-catalog.md`](docs/03-tools-catalog.md) — catálogo de las 46 herramientas implementadas y backlog.
 - [`04-routing.md`](docs/04-routing.md) — capa de canal y `intents.yaml` (v2).
 - [`05-data-models.md`](docs/05-data-models.md) — dominios, RLS y modelos.
 - [`06-external-apis.md`](docs/06-external-apis.md) — proveedores, límites y fallbacks.
