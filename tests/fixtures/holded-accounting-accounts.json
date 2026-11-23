@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "id": "acc-4300",
+      "number": 4300,
+      "name": "Clientes",
+      "group": "4",
+      "debit": "1500.00",
+      "credit": "500.00",
+      "balance": "1000.00",
+      "archived": false
+    },
+    {
+      "id": "acc-4100",
+      "number": 4100,
+      "name": "Proveedores",
+      "group": "4",
+      "debit": "200.00",
+      "credit": "900.00",
+      "balance": "-700.00",
+      "archived": false
+    },
+    {
+      "id": "acc-7000",
+      "number": 7000,
+      "name": "Ventas",
+      "group": "7",
+      "debit": "0.00",
+      "credit": "2000.00",
+      "balance": "-2000.00",
+      "archived": false
+    }
+  ]
+}

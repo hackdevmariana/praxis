@@ -5,8 +5,10 @@ import pytest
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.context import ToolContext
+from app.providers.accounting import get_accounting_connector
 from app.providers.adapters import configure_adapters
 from app.providers.alerts import SmtpAlertNotifier, get_alert_notifier
+from app.providers.banking import get_bank_connector
 from app.providers.document_adapters import (
     LocalFileDocumentRepository,
     LocalFileDocumentStore,
@@ -20,8 +22,10 @@ from app.providers.documents import (
     get_invoice_ocr,
     get_invoice_renderer,
 )
+from app.providers.gocardless_adapters import GoCardlessBankConnector
 from app.providers.google_calendar import get_calendar_connector
 from app.providers.google_calendar_adapters import GoogleCalendarConnector
+from app.providers.holded_adapters import HoldedAccountingConnector
 from app.providers.renewals import get_renewal_repository
 from app.providers.savings import get_savings_repository
 
@@ -32,6 +36,10 @@ def test_configure_adapters_from_environment(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     env = {
+        "PRAXIS_BANK_ADAPTER": "gocardless",
+        "PRAXIS_GOCARDLESS_ACCESS_TOKEN": "bank-token",
+        "PRAXIS_ACCOUNTING_ADAPTER": "holded",
+        "PRAXIS_HOLDED_API_KEY": "holded-key",
         "PRAXIS_CALENDAR_ADAPTER": "google",
         "PRAXIS_GOOGLE_ACCESS_TOKEN": "token",
         "PRAXIS_DOCUMENTS_ADAPTER": "local",
@@ -46,6 +54,8 @@ def test_configure_adapters_from_environment(
 
     configure_adapters(reset=True)
 
+    assert isinstance(get_bank_connector(CTX), GoCardlessBankConnector)
+    assert isinstance(get_accounting_connector(CTX), HoldedAccountingConnector)
     assert isinstance(get_calendar_connector(CTX), GoogleCalendarConnector)
     assert isinstance(get_document_store(CTX), LocalFileDocumentStore)
     assert isinstance(get_artifact_store(CTX), LocalFileDocumentStore)

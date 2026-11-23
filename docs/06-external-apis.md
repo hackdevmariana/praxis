@@ -249,7 +249,8 @@ Fichas resumidas para herramientas previstas. Se completan al implementarlas.
 | PageSpeed Insights | Rendimiento web | API key | Gratuito | Auditoría web | backlog |
 | MIBGAS / ENTSOG | Gas natural | Varía | Gratuito / pago | Energía gas | backlog |
 | REGCON (MITES) | Convenios colectivos | Scraping | Gratuito | `legal.collective_agreement` | dataset local implementado (v2); scraping pendiente |
-| GoCardless (PSD2) | Movimientos bancarios | OAuth | Tier gratuito | Tesorería | v2 |
+| GoCardless (PSD2) | Movimientos bancarios `booked` | Bearer token sandbox | Tier gratuito | `finance.bank_transactions` | implementada (v2) |
+| Holded | Plan de cuentas y apuntes contables | API key sandbox | Según plan | `finance.accounting_snapshot` | implementada (v2) |
 
 ## Gestión de errores y metadatos
 

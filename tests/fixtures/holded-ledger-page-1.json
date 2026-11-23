@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "id": "entry-1",
+      "entry_number": 1,
+      "line": 0,
+      "date": "2026-11-02",
+      "type": "invoice",
+      "description": "Factura 2026-001",
+      "doc_description": "Factura cliente",
+      "account": 4300,
+      "debit": "1500.00",
+      "credit": "0.00",
+      "tags": [],
+      "checked": true
+    },
+    {
+      "id": "entry-1",
+      "entry_number": 1,
+      "line": 1,
+      "date": "2026-11-02",
+      "type": "invoice",
+      "description": "Factura 2026-001",
+      "doc_description": "Factura cliente",
+      "account": 7000,
+      "debit": "0.00",
+      "credit": "1500.00",
+      "tags": [],
+      "checked": true
+    },
+    {
+      "id": "entry-2",
+      "entry_number": 2,
+      "line": 0,
+      "date": "2026-11-05",
+      "type": "invoice",
+      "description": "Factura proveedor 2026-014",
+      "doc_description": null,
+      "account": 4100,
+      "debit": "200.00",
+      "credit": "0.00",
+      "tags": [],
+      "checked": false
+    }
+  ],
+  "cursor": "next-page",
+  "has_more": true
+}

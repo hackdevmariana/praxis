@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Conectores e integraciones
 
-`praxis-biz` conecta la instalación con servicios externos del tenant mediante **conectores**. En el MVP solo se implementa **Google Calendar** (OAuth por usuario). El resto se documenta como backlog.
+`praxis-biz` conecta la instalación con servicios externos del tenant mediante **conectores**. Están implementados **Google Calendar** (OAuth por usuario) y los conectores sandbox de **GoCardless** y **Holded**. El resto se documenta como backlog.
 
 ## Modelo
 
@@ -40,13 +40,30 @@ Ver [`05-data-models.md`](05-data-models.md).
 - No se sincronizan más campos de los necesarios para las tools.
 - El usuario puede revocar el conector y borrar sus credenciales.
 
+## Banca sandbox: GoCardless (v2)
+
+- Conector de solo lectura sobre GoCardless Bank Account Data: `GET /api/v2/accounts/{id}/transactions/`.
+- Autenticación Bearer con access token provisionado por instalación; el flujo OAuth `POST /api/v2/token/new/` y la renovación automática siguen pendientes.
+- Se consumen solo movimientos `booked`; los `pending` se ignoran.
+- Activación: `PRAXIS_BANK_ADAPTER=gocardless` y `PRAXIS_GOCARDLESS_ACCESS_TOKEN`; opcionalmente `PRAXIS_GOCARDLESS_BASE_URL`, `PRAXIS_GOCARDLESS_CURRENCY` y `PRAXIS_GOCARDLESS_TIMEOUT`.
+- Sin token → `connector_not_connected`; 401 → `connector_auth_expired`; 403 → `permission_denied`; 429 → `rate_limited`; resto → `provider_unavailable`.
+- La tool `finance.bank_transactions` cachea 5 minutos por tenant, cuenta y rango. Los datos son `sensitive`.
+
+## Contabilidad sandbox: Holded (v2)
+
+- Conector de solo lectura sobre Holded API v2: `/api/v2/accounting-accounts` y `/api/v2/ledger-entries`.
+- Autenticación Bearer con API key provisionada por instalación; no se exponen credenciales en logs ni metadatos.
+- Paginación de apuntes por `cursor` con `limit=200` y máximo `PRAXIS_HOLDED_MAX_PAGES` páginas (10 por defecto).
+- Activación: `PRAXIS_ACCOUNTING_ADAPTER=holded` y `PRAXIS_HOLDED_API_KEY`; opcionalmente `PRAXIS_HOLDED_BASE_URL`, `PRAXIS_HOLDED_CURRENCY` y `PRAXIS_HOLDED_TIMEOUT`.
+- Sin API key → `connector_not_connected`; 401 → `connector_auth_expired`; 403 → `permission_denied`; 429 → `rate_limited`; resto → `provider_unavailable`.
+- La tool `finance.accounting_snapshot` cachea 5 minutos y marca los datos como `business`.
+
 ## Conectores de backlog
 
 | Conector | Tipo | Uso | Estado |
 |---|---|---|---|
 | Microsoft 365 / Outlook | OAuth | Agenda y correo | v2 |
-| Holded / Contasimple | API key | Facturación y contabilidad | v2 |
-| GoCardless (PSD2) | OAuth | Movimientos bancarios, tesorería | v2 |
+| Contasimple | API key | Facturación y contabilidad | v2 |
 | WhatsApp Business API | API key/webhook | Notificaciones y canal | v2 |
 | Stripe / Redsys | API key | Pagos y enlaces QR | backlog |
 | Google Search Console | OAuth | SEO y palabras clave | backlog |
@@ -74,5 +91,5 @@ Todo conector implementa:
 ## Fuera del MVP
 
 - Sincronización por webhooks.
-- Conectores contables y bancarios.
+- OAuth completo de PSD2 y conciliación bancaria.
 - Múltiples cuentas por proveedor (solo una por usuario en MVP).

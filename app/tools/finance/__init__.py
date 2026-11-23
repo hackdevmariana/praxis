@@ -1,6 +1,8 @@
 """Finance tools."""
 
 from app.tools.finance import (
+    accounting_snapshot,
+    bank_transactions,
     break_even,
     budget_variance,
     business_kpi,
@@ -16,6 +18,8 @@ from app.tools.finance import (
 )
 
 __all__ = [
+    "accounting_snapshot",
+    "bank_transactions",
     "break_even",
     "budget_variance",
     "business_kpi",

@@ -1,0 +1,48 @@
+{
+  "transactions": {
+    "booked": [
+      {
+        "transactionId": "tx-001",
+        "transactionAmount": { "currency": "EUR", "amount": "2500.00" },
+        "bookingDate": "2026-11-02",
+        "valueDate": "2026-11-02",
+        "debtorName": "EMPRESA CLIENTE SL",
+        "remittanceInformationUnstructured": "NOMINA OCTUBRE",
+        "bankTransactionCode": "PMNT"
+      },
+      {
+        "transactionId": "tx-002",
+        "transactionAmount": { "currency": "EUR", "amount": "-1200.50" },
+        "bookingDate": "2026-11-05",
+        "valueDate": "2026-11-05",
+        "creditorName": "ARENDADORA SA",
+        "remittanceInformationUnstructured": "ALQUILER OFICINA",
+        "bankTransactionCode": "PMNT"
+      },
+      {
+        "transactionId": "tx-003",
+        "transactionAmount": { "currency": "EUR", "amount": "-45.20" },
+        "bookingDate": "2026-11-10",
+        "valueDate": "2026-11-10",
+        "creditorName": "SUMINISTROS SL",
+        "remittanceInformationUnstructured": "LUZ NOVIEMBRE"
+      },
+      {
+        "transactionId": "tx-004",
+        "transactionAmount": { "currency": "EUR", "amount": "300.00" },
+        "bookingDate": "2026-11-15",
+        "valueDate": "2026-11-15",
+        "debtorName": "CLIENTE ABC",
+        "remittanceInformationUnstructured": "ABONO FACTURA 2026-88"
+      }
+    ],
+    "pending": [
+      {
+        "transactionAmount": { "currency": "EUR", "amount": "-10.00" },
+        "valueDate": "2026-11-20",
+        "remittanceInformationUnstructured": "RESERVA TARJETA"
+      }
+    ]
+  },
+  "last_updated": "2026-11-20T09:30:00Z"
+}
