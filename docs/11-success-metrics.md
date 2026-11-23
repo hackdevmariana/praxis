@@ -56,11 +56,11 @@ PRAXIS se mide por **fiabilidad y ahorro**, no por número de herramientas.
 
 ## Evaluación de selección de tools (v2)
 
-Cuando exista capa de canal/routing:
+Con la capa de canal/routing implementada:
 
 - **Accuracy** de selección de tool sobre un set de frases reales.
-- **Confianza media** por nivel (regex/fuzzy/semantic/LLM).
-- **Tasa de fallback a LLM** (cuanto menor, más ahorro).
+- **Confianza media** por nivel (regex/fuzzy/semantic; `llm` solo marca delegación al arnés).
+- **Tasa de fallback al arnés** (`reason: "llm_fallback_required"`; cuanto menor, más ahorro).
 - **Falsos positivos** de intención (deben ser 0 en tools con efectos).
 
 ## Cuadro de mando mínimo

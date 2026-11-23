@@ -79,6 +79,12 @@ Reglas:
 5. **Atribución** de proveedor si `metadata.attribution` está presente.
 6. **Warnings** visibles cuando el dato es estimado, parcial o de fallback.
 
+### Formateador del gateway (v0.1.0)
+
+`channels/format.py` implementa el formateo determinista para el gateway. Recibe la `GatewayResponse` ya ejecutada y construye `text` solo desde `envelope["data"]`, `envelope["metadata"]` y los parámetros extraídos; nunca vuelve a calcular ni interpreta la petición. Usa `babel.numbers` y `babel.dates` con locale `es_ES`; las zonas horarias las resuelve `datetime.calc`.
+
+El endpoint devuelve el sobre completo más `text`, sin mutar la tool envelope. Para `clarify` y `unrouted` no hay envelope: `text` contiene la pregunta de aclaración o el mensaje de falta de herramienta. Con `PRAXIS_GATEWAY_LLM_FALLBACK=delegated`, un `unrouted` añade `fallback` (catálogo de tools de solo lectura) y `text` indica al arnés que seleccione una herramienta y vuelva a llamar al core. El formateador admite los tonos listados arriba, pero el endpoint expone solo `tone: "short"` y `language: "es"`. Los formatters especializados por tool y los canales WhatsApp/Telegram siguen pendientes.
+
 ### Estructura de un formateador
 
 ```txt

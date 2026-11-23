@@ -6,6 +6,8 @@ dependencies = [
     "alembic>=1.16.5",
     "argon2-cffi>=25.1.0",
     "asyncpg>=0.30.0",
+    "babel>=2.18.0",
+    "dateparser>=1.5.1",
     "email-validator>=2.3.0",
     "fastapi>=0.162.4",
     "httpx>=0.28.1",
@@ -15,9 +17,17 @@ dependencies = [
     "pint>=0.26.2",
     "pyjwt>=2.15.1",
     "python-stdnum>=2.2",
+    "pyyaml>=6.0.3",
+    "rapidfuzz>=3.14.6",
     "sqlalchemy[asyncio]>=2.0.44",
+    "unidecode>=1.4.0",
     "uvicorn[standard]>=0.54.0",
     "weasyprint>=66.0",
+]
+
+[project.optional-dependencies]
+gateway = [
+    "fastembed>=0.9.1",
 ]
 
 [dependency-groups]
@@ -36,20 +46,20 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["app", "tests"]
+src = ["app", "channels", "tests"]
 extend-exclude = ["docs", ".venv", "__pycache__"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app"]
+known-first-party = ["app", "channels"]
 
 [tool.ruff.format]
 quote-style = "double"
 
 [tool.pyright]
-include = ["app", "tests"]
+include = ["app", "channels", "tests"]
 exclude = [".venv", "__pycache__"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
@@ -64,7 +74,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["app"]
+source = ["app", "channels"]
 branch = true
 
 [tool.coverage.report]

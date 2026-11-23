@@ -1,0 +1,97 @@
+version: 1
+
+datetime:
+  today:
+    description: Obtener la fecha actual.
+    tool: datetime.calc
+    params:
+      operation: today
+    requires: []
+    examples:
+      - "¿qué día es hoy?"
+      - "dime la fecha de hoy"
+      - "fecha de hoy"
+    patterns:
+      - "^(que dia es hoy|dime la fecha de hoy|fecha de hoy)$"
+  weekday:
+    description: Obtener el día de la semana de una fecha.
+    tool: datetime.calc
+    params:
+      operation: weekday
+    requires:
+      - name: date
+        param: date
+        kind: date
+        prompt: "Indica la fecha"
+    examples:
+      - "¿qué día de la semana es mañana?"
+      - "¿qué día es el 12/11/2026?"
+      - "weekday de 2026-11-12"
+    patterns:
+      - ".*(dia de la semana|weekday).*"
+
+finance:
+  vat_add:
+    description: Calcular el IVA de una cantidad.
+    tool: finance.vat
+    params:
+      operation: add
+      rate: "21"
+      currency: EUR
+    requires:
+      - name: amount
+        param: amount
+        kind: money
+        prompt: "Indica el importe"
+    examples:
+      - "¿cuánto es el IVA de 1500?"
+      - "súmale el 21% a 300"
+      - "añade IVA a 1250,50"
+    patterns:
+      - "^(cuanto es el iva de .*|anade iva a .*)$"
+      - "^sumele el [0-9]+% a .*$"
+      - "^cuanto es el iva$"
+
+validation:
+  email_phone:
+    description: Validar un email o teléfono.
+    tool: validate.email_phone
+    params:
+      default_region: ES
+    requires:
+      - name: contact
+        param: auto
+        kind: contact
+        prompt: "Indica el email o teléfono"
+    examples:
+      - "valida este email juan@example.com"
+      - "verifica el teléfono 612 345 678"
+      - "comprueba juan@example.com"
+    patterns:
+      - "^(valida|verifica|comprueba) .*$"
+
+units:
+  convert:
+    description: Convertir unidades.
+    tool: units.convert
+    params:
+      precision: 6
+    requires:
+      - name: value
+        param: value
+        kind: decimal
+        prompt: "Indica la cantidad"
+      - name: from_unit
+        param: from_unit
+        kind: unit
+        prompt: "Indica la unidad de origen"
+      - name: to_unit
+        param: to_unit
+        kind: unit
+        prompt: "Indica la unidad de destino"
+    examples:
+      - "convierte 5 km a millas"
+      - "convertir 100 km/h a mph"
+      - "pasa 10 c a f"
+    patterns:
+      - "^(convierte|convertir|pasa) .* (a|en) .*$"

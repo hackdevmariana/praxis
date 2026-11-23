@@ -148,6 +148,14 @@ Estos plazos se documentan como configurables y se validan legalmente (ver [`12-
 - El ejecutor deduplica centralmente por `scoped_key(tool, company_id, idempotency_key)` con `input_hash` de los parámetros (sin la propia clave) y TTL de 30 días. Reutilizar una clave con parámetros distintos devuelve `conflict`. El almacén es `SqlAlchemyIdempotencyStore` (`idempotency_records`, bajo RLS) cuando hay `DATABASE_URL`; sin BD se usa `InMemoryIdempotencyStore` (desarrollo/tests).
 - Las escrituras se validan contra permisos y tenant antes de ejecutar.
 
+## Gateway y delegación
+
+- El router semántico es local y opcional: usa `fastembed` con `intfloat/multilingual-e5-small` y no envía mensajes a un proveedor de embeddings remoto.
+- Los mensajes y las credenciales del contexto nunca se incluyen en el bloque `fallback`; solo se devuelven nombre, descripción y JSON Schema de tools de lectura.
+- El catálogo fallback filtra `read_only: true` y `requires_confirmation: false`; las tools con efectos siguen sujetas a permisos, confirmación, idempotencia y RLS en `praxis-core`.
+- Con `PRAXIS_GATEWAY_LLM_FALLBACK=delegated` el gateway marca `reason: "llm_fallback_required"` y no ejecuta ninguna tool. La selección la hace el LLM del arnés del cliente, que paga sus propios tokens.
+- Si el modelo semántico no está instalado o falla, el router vuelve a regex/fuzzy y la petición sigue siendo determinista.
+
 ## Rate limiting
 
 - *(Objetivo)* `slowapi`/`fastapi-limiter` por usuario, empresa y herramienta; no implementado en el MVP.

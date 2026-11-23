@@ -12,5 +12,6 @@ Decisiones de arquitectura aceptadas para PRAXIS. Se numeran de forma secuencial
 | [ADR-006](006-decimal-for-money.md) | Decimal para dinero | aceptado | 2026-11-12 |
 | [ADR-007](007-praxis-sim-vertical.md) | `praxis-sim` como vertical de simuladores | aceptado | 2026-11-12 |
 | [ADR-008](008-manual-company-data-ingest.md) | Ingesta manual de datos de empresa en el MVP | aceptado | 2026-11-12 |
+| [ADR-009](009-gateway-semantic-delegated-llm.md) | Semantic-router local y delegación LLM en el gateway | aceptado | 2026-11-23 |
 
 Volver al [índice de documentación](../README.md).

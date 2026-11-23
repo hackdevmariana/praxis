@@ -83,12 +83,14 @@ Con `testcontainers` (PostgreSQL real):
 
 ## Evaluaciones de selección de tool (v2)
 
-Cuando exista capa de canal/routing:
+Con la capa de canal implementada en `channels/`:
 
-- **Dataset de frases reales** por perfil de tenant.
-- Métricas: accuracy de tool correcta, entidad extraída correcta, tasa de fallback al LLM.
-- **Falsos positivos** en tools con efectos = 0 (crear evento/factura sin intención real es crítico).
-- Se ejecutan en CI con umbrales mínimos por release.
+- **Dataset**: `tests/fixtures/routing_phrases.json`, con frases en español para las cinco intenciones de la tanda y casos fuera de alcance.
+- **Suites**: `tests/channels/test_router.py` (golden, clarificación, ambigüedad y determinismo con Hypothesis), `tests/channels/test_evals.py` (métricas), `tests/channels/test_semantic.py` (embedder falso, umbral, empate y fail-closed) y `tests/channels/test_fallback.py` (catálogo de solo lectura y sin ejecución).
+- Métricas: accuracy de tool correcta, entidad extraída correcta y tasa de fallback al arnés.
+- Umbrales actuales: golden 100 %, accuracy de tool ≥ 95 %, entidades ≥ 90 % y falsos positivos en tools efectivas = 0.
+- Todas las intenciones configuradas son `read_only: true` y `requires_confirmation: false`; se valida en tests.
+- La tasa de fallback se mide con `reason: "llm_fallback_required"`. El fallback se prueba sin descargar modelos ni hacer llamadas a LLM: los tests inyectan un embedder falso y comprueban que el catálogo excluye tools con efectos.
 
 ## Escenarios de aceptación del MVP
 
@@ -115,7 +117,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pyright
 uv run python scripts/check_markdown.py
-uv run pytest -q --cov=app --cov-report=xml --cov-fail-under=80
+uv run pytest -q --cov=app --cov=channels --cov-report=xml --cov-fail-under=80
 uv run coverage report --include="app/tools/finance/*,app/tools/datetime/*,app/tools/units/*,app/tools/validate/*,app/tools/procurement/*,app/tools/energy/*,app/tools/legal/*,app/tools/sim/*,app/money.py,app/business_days.py,app/holidays.py,app/clock.py" --fail-under=90
 uv run pytest -q -m integration   # testcontainers
 ```
