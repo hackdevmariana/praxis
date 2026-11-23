@@ -16,13 +16,13 @@ Esto permite dos modos de uso:
 | Modo | Quién enruta | Cuándo |
 |---|---|---|
 | **MCP (recomendado)** | El LLM del arnés del cliente | Producción general; paga tokens el cliente |
-| **Gateway determinista** | regex / `rapidfuzz` / semantic-router | Bots WhatsApp/Telegram con peticiones triviales; ahorra tokens |
+| **Gateway determinista** | regex / `rapidfuzz` / semantic-router | Clientes que envían frases en español; ahorra tokens |
 
 ## Gateway determinista (v2)
 
 Objetivo: resolver sin LLM las peticiones frecuentes y de bajo riesgo ("¿precio de la luz hoy?", "¿cuánto es el IVA de 1500?", "¿qué tiempo hará mañana en Logroño?").
 
-**Implementado en v0.1.0:** capa `channels/` separada de `praxis-core`, con `intents.yaml`, normalización, extracción de entidades, router regex → fuzzy → semantic opcional, fallback de delegación al arnés y endpoint `POST /api/gateway/v1/messages`. Las intenciones de esta tanda son solo de lectura: `datetime.today`, `datetime.weekday`, `finance.vat_add`, `validation.email_phone` y `units.convert`. Los webhooks de WhatsApp/Telegram siguen pendientes.
+**Implementado en v0.1.0:** capa `channels/` separada de `praxis-core`, con `intents.yaml`, normalización, extracción de entidades, router regex → fuzzy → semantic opcional, fallback de delegación al arnés y endpoint `POST /api/gateway/v1/messages`. Las intenciones de esta tanda son solo de lectura: `datetime.today`, `datetime.weekday`, `finance.vat_add`, `validation.email_phone` y `units.convert`.
 
 Flujo:
 

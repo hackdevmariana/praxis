@@ -18,4 +18,4 @@ El LLM y sus tokens los aporta el arnés del cliente; PRAXIS no aloja el cerebro
 - Cualquier agente compatible puede usar PRAXIS sin configuración específica.
 - Las descripciones y esquemas deben diseñarse para selección por parte del agente.
 - Se necesita versionado cuidadoso del contrato MCP y deprecación (ADR relacionado: 17-versioning).
-- La capa de canal (WhatsApp/Telegram) es externa y puede invocar el mismo core o el MCP.
+- La capa de canal (routing y formateo) es externa y puede invocar el mismo core o el MCP; los canales de mensajería los gestiona el agente.

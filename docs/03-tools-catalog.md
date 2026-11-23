@@ -683,7 +683,7 @@ Programa recordatorios de renovación de contratos a 60/30/15 días.
 | `contract_id` | UUID |
 | `renewal_date` | date (hoy o futura) |
 | `notice_days` | list[int] (1-365, por defecto `[60, 30, 15]`) |
-| `channel` | enum: `none`, `email`, `whatsapp` |
+| `channel` | enum: `none`, `email`, `whatsapp` (declarativo; PRAXIS no envía a mensajería) |
 | `idempotency_key` | str |
 
 Salida: `{ alert_rule_id, renewal_date, next_trigger_at, schedule: [{days_before, trigger_at, channel, status}], deduplicated }`.

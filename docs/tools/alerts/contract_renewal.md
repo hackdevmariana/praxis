@@ -31,7 +31,7 @@ Programa recordatorios de renovación a N días del vencimiento.
 5. **Disparos:** `trigger_at = renewal_date − notice_days` a las **09:00** en `Europe/Madrid` (offset correcto según DST).
 6. **Filtrado:** los disparos ya pasados no se programan; se emite warning `notice_days_in_past` con los días omitidos.
 7. **Salida:** `schedule` ordenado por `trigger_at` ascendente; `next_trigger_at` es el primer disparo pendiente (o `null` si no queda ninguno).
-8. **Canal:** `none` (solo registro interno), `email` o `whatsapp`. En el MVP el canal se **almacena** pero no se envía nada; el envío llega en v2.
+8. **Canal:** `none` (solo registro interno), `email` o `whatsapp`. El canal se **almacena** como dato declarativo: PRAXIS no envía mensajes a canales externos; la entrega la decide el agente/cliente.
 9. **Idempotencia:** se deduplica por `(tool, company_id, idempotency_key)` **y** por `(contract_id, renewal_date)` activo. Si ya existe una regla equivalente, se devuelve con `deduplicated=true` sin crear duplicados.
 10. **Confirmación:** sin confirmación humana → `confirmation_required`.
 
@@ -197,7 +197,7 @@ Reloj fijo: **2026-11-13T10:00:00+01:00**.
 
 ## 8. Decisiones pendientes
 
-- Implementado: envío SMTP real cuando se activa `PRAXIS_ALERT_NOTIFIER=smtp` y el aviso llega a su fecha; WhatsApp sigue en v2.
+- Implementado: envío SMTP real cuando se activa `PRAXIS_ALERT_NOTIFIER=smtp` y el aviso llega a su fecha; el valor `whatsapp` solo se registra, no dispara envío (fuera de alcance).
 - Implementado: cambiar `renewal_date` crea una nueva versión de regla (idempotencia por contrato/fecha).
 - Pendiente: avisos en días hábiles (`business_days=true`) y hora configurable por tenant; decisión de producto.
 - Implementado: cálculo de disparos con DST, filtrado de avisos pasados, confirmación vía `ToolContext.confirmed`, idempotencia central en el ejecutor con alias por contrato/fecha y `ContractRepository` inyectable.

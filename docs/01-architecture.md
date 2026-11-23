@@ -34,7 +34,7 @@ PRAXIS se organiza en **cuatro verticales** y **tres capas**. La regla central e
                  └────────────────┘
 
     Capa de canal (externa, no incluida en core):
-    WhatsApp/Telegram → gateway → semantic-router/regex → praxis-core
+    Cliente/arnés → gateway → semantic-router/regex → praxis-core
                                → formatters (texto humano)
 ```
 
@@ -51,7 +51,7 @@ PRAXIS se organiza en **cuatro verticales** y **tres capas**. La regla central e
 
 1. **Capa de herramientas (`praxis-core` + servidor MCP).** Recibe argumentos tipados (Pydantic), ejecuta lógica determinista o consulta APIs y devuelve JSON limpio + metadatos (+ resumen compacto opcional para ahorrar tokens). Cero NLP, cero semantic-router, cero plantillas conversacionales.
 2. **Capa de negocio y datos (`praxis-biz` + `praxis-knowledge`).** Aporta los datos del tenant, documentos y conocimiento. Es la única que conoce `company_id` de forma intensiva.
-3. **Capa de canal (externa).** Un gateway opcional decide cómo invocar `praxis-core` (regex, semantic-router, formatters) para canales como WhatsApp/Telegram. No forma parte del core ni del paquete distribuido como motor.
+3. **Capa de canal (externa).** Un gateway opcional decide cómo invocar `praxis-core` (regex, semantic-router, formatters) para clientes que envían frases en español. No forma parte del core ni del paquete distribuido como motor; PRAXIS no integra mensajería.
 
 ## Estructura interna de `praxis-core`
 

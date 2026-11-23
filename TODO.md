@@ -204,7 +204,6 @@
 
 ### Pendiente del roadmap v2
 
-- [ ] Webhooks WhatsApp/Telegram de solo lectura.
 - [ ] S3/MinIO, OIDC y simuladores `praxis-sim`.
 
 ## Huecos y decisiones pendientes

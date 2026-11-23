@@ -32,7 +32,7 @@ PRAXIS se distribuirá como monorepo con cuatro proyectos individuales. Durante 
 | `praxis-biz` | Conectores, ingesta documental y caché operacional por empresa. |
 | `praxis-sim` | Pipelines y simuladores compuestos versionados. |
 
-La capa de canal (WhatsApp/Telegram, routing, formatters) es externa al core y no forma parte de `praxis-core`.
+La capa de canal (routing, formatters) es externa al core y no forma parte de `praxis-core`. PRAXIS no integra canales de mensajería: la comunicación con el usuario es responsabilidad del agente o cliente.
 
 ## Stack
 

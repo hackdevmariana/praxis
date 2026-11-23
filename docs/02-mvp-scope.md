@@ -13,7 +13,7 @@ Este documento define qué se construyó, en qué orden y qué queda fuera. El M
 |---|---|---|
 | **Fase 0 — Documentación (completada)** | Cerrar arquitectura, modelos, catálogo y compatibilidades antes de codificar. | `docs/` completo y coherente (49 specs). |
 | **Fase 1 — MVP (completada)** | Implementar 21 herramientas y el servidor MCP con multi-tenancy. | Backend ejecutable + tests (verificado). |
-| **Fase 2 — v2 (en curso)** | Conectores, routing semántico, canal WhatsApp/Telegram, simuladores. | Finanzas, compras, energía, legal y simuladores deterministas implementados; backlog priorizado. |
+| **Fase 2 — v2 (en curso)** | Conectores, routing semántico, simuladores. | Finanzas, compras, energía, legal y simuladores deterministas implementados; backlog priorizado. |
 | **Fase 3 — Futuro** | C-Level completo, SaaS por planes, comunidad de herramientas. | Roadmap abierto. |
 
 > En esta tabla, Fase 2/3 significan el roadmap de producto. `TODO.md` usó “Fase 2” para persistencia y “Fase 3” para cierre de decisiones; ambos hitos están completados y ahora usa “Fase 2 — v2” para el roadmap.
@@ -66,7 +66,8 @@ Sus specs completas (49 en total: 21 MVP, 25 v2 —25 implementadas— y 3 backl
 | Elemento | Decisión | Motivo |
 |---|---|---|
 | ESIOS/OMIE (precio horario) | implementada (v2) | ESIOS con token opcional y archivo público; OMIE por descarga pública |
-| semantic-router / gateway WhatsApp | v2 | Capa de canal externa al core |
+| semantic-router / gateway | implementada (v2) | Capa de canal externa al core; resuelve frases en español sin LLM |
+| Mensajería (WhatsApp/Telegram, webhooks) | fuera de alcance | PRAXIS es un MCP; la comunicación con el usuario la hace el agente/cliente |
 | Billing / planes / suscripciones | backlog | El MVP no se comercializa como SaaS |
 | Conectores contables (Holded, etc.) | v2 | Ingesta manual en MVP |
 | Almacenamiento S3/MinIO | v2 | Documentos en el VPS en MVP |
@@ -101,5 +102,5 @@ Cada escenario debe devolver JSON con metadatos completos y quedar registrado en
 
 | Fase | Contenido |
 |---|---|
-| **v2** | Finanzas, compras, energía, legal y simuladores deterministas (implementados), conectores contables y bancarios (PSD2), ESIOS/OMIE, routing semántico, gateway WhatsApp/Telegram, `praxis-sim`, S3, OIDC, simulador de decisión. |
+| **v2** | Finanzas, compras, energía, legal y simuladores deterministas (implementados), conectores contables y bancarios (PSD2), ESIOS/OMIE, routing semántico, `praxis-sim`, S3, OIDC, simulador de decisión. |
 | **Futuro** | C-Level completo, planes SaaS con catálogo por `TenantProfile`, marketplace de herramientas comunitarias, ESG, análisis de competencia/SEO, generación de contenidos con modelo mixto. |

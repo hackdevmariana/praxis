@@ -30,7 +30,7 @@ Ver [`05-data-models.md`](05-data-models.md).
 ### Sincronización
 
 - **Incremental** con `syncToken` de Google; `sync_cursor` en `Integration`.
-- Webhooks (push channels) como v2; en MVP, sincronización bajo demanda al listar eventos.
+- Sincronización bajo demanda al listar eventos; no se reciben webhooks entrantes.
 - `SyncLog` registra `full_sync` / `incremental` con contadores y errores.
 - Si el token caduca o se revoca → `status: expired|revoked` y aviso al usuario.
 
@@ -64,7 +64,6 @@ Ver [`05-data-models.md`](05-data-models.md).
 |---|---|---|---|
 | Microsoft 365 / Outlook | OAuth | Agenda y correo | v2 |
 | Contasimple | API key | Facturación y contabilidad | v2 |
-| WhatsApp Business API | API key/webhook | Notificaciones y canal | v2 |
 | Stripe / Redsys | API key | Pagos y enlaces QR | backlog |
 | Google Search Console | OAuth | SEO y palabras clave | backlog |
 | Meta / LinkedIn | OAuth | Publicación de contenidos | backlog |
@@ -90,6 +89,6 @@ Todo conector implementa:
 
 ## Fuera del MVP
 
-- Sincronización por webhooks.
+- Recepción de webhooks de mensajería; PRAXIS no se comunica con usuarios finales.
 - OAuth completo de PSD2 y conciliación bancaria.
 - Múltiples cuentas por proveedor (solo una por usuario en MVP).

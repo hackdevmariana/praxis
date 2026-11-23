@@ -26,6 +26,7 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 ### Changed
 
 - Configuración de Ruff, Pyright y cobertura ampliada a `channels/`.
+- Roadmap v2: los webhooks y la mensajería (WhatsApp/Telegram) quedan fuera de alcance; la comunicación con el usuario la hace el agente/cliente.
 
 ### Deprecated
 

@@ -167,7 +167,7 @@ Los campos omitidos en un golden toman el valor por defecto del contrato (`null`
 ## 7. Composiciones
 
 - Usada por `calendar.create_event` para validar emails de asistentes.
-- Usada por conectores de notificación (WhatsApp/email) para validar destinatarios.
+- Usada por integraciones de notificación externas (p. ej. email) para validar destinatarios.
 - Base para `alerts.contract_renewal` al elegir canal y contacto.
 
 ## 8. Decisiones pendientes

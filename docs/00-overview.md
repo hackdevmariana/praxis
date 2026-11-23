@@ -52,7 +52,7 @@ PRAXIS se organiza alrededor de cuatro verticales. Durante el MVP el código com
 | `praxis-biz` | Capa ligera de conectores + ingesta documental + caché operacional para los datos de la empresa concreta. | No es un ERP maestro. |
 | `praxis-sim` | Pipelines/simuladores compuestos versionados que orquestan tools atómicas de `praxis-core` (p. ej. rentabilidad de placas solares). | No duplica lógica de cálculo; la compone. |
 
-La **capa de canal** (WhatsApp/Telegram, semantic-router, formatters) es externa al core y se documenta aparte. No vive dentro de `praxis-core`.
+La **capa de canal** (semantic-router, formatters) es externa al core y se documenta aparte. No vive dentro de `praxis-core`; la mensajería con el usuario final la gestiona el agente.
 
 ## Mapa mental del MVP
 

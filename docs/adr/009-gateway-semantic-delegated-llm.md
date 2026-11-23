@@ -22,4 +22,4 @@ Ambos niveles son opt-in y fail-closed. Si `fastembed` no está instalado, el mo
 - El coste de la delegación lo asume el arnés del cliente, que ya posee el catálogo MCP y decide la siguiente llamada.
 - El umbral semántico y el margen requieren calibración con evals reales; los valores iniciales son conservadores.
 - La respuesta `unrouted` con fallback es más grande, por lo que la delegación debe activarse solo cuando el consumidor pueda usar el catálogo.
-- Los webhooks WhatsApp/Telegram y su tenant por entorno quedan para una decisión y fase posteriores.
+- La mensajería (webhooks WhatsApp/Telegram) queda fuera de alcance: PRAXIS es un MCP y la comunicación con el usuario la hace el agente/cliente.

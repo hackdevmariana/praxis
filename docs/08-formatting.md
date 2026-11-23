@@ -83,7 +83,7 @@ Reglas:
 
 `channels/format.py` implementa el formateo determinista para el gateway. Recibe la `GatewayResponse` ya ejecutada y construye `text` solo desde `envelope["data"]`, `envelope["metadata"]` y los parámetros extraídos; nunca vuelve a calcular ni interpreta la petición. Usa `babel.numbers` y `babel.dates` con locale `es_ES`; las zonas horarias las resuelve `datetime.calc`.
 
-El endpoint devuelve el sobre completo más `text`, sin mutar la tool envelope. Para `clarify` y `unrouted` no hay envelope: `text` contiene la pregunta de aclaración o el mensaje de falta de herramienta. Con `PRAXIS_GATEWAY_LLM_FALLBACK=delegated`, un `unrouted` añade `fallback` (catálogo de tools de solo lectura) y `text` indica al arnés que seleccione una herramienta y vuelva a llamar al core. El formateador admite los tonos listados arriba, pero el endpoint expone solo `tone: "short"` y `language: "es"`. Los formatters especializados por tool y los canales WhatsApp/Telegram siguen pendientes.
+El endpoint devuelve el sobre completo más `text`, sin mutar la tool envelope. Para `clarify` y `unrouted` no hay envelope: `text` contiene la pregunta de aclaración o el mensaje de falta de herramienta. Con `PRAXIS_GATEWAY_LLM_FALLBACK=delegated`, un `unrouted` añade `fallback` (catálogo de tools de solo lectura) y `text` indica al arnés que seleccione una herramienta y vuelva a llamar al core. El formateador admite los tonos listados arriba, pero el endpoint expone solo `tone: "short"` y `language: "es"`. Los formatters especializados por tool siguen pendientes. PRAXIS solo produce el texto; no lo envía a ningún canal.
 
 ### Estructura de un formateador
 
@@ -121,7 +121,7 @@ La selección es por clave `(idioma, tono)`; no se elige al azar.
 | Canal | Formato | Notas |
 |---|---|---|
 | MCP / agente | `json` (sobre completo; `summary` opcional) | Sin texto decorativo. `compact` planificado. |
-| WhatsApp / Telegram | `text`, `short` | Mensajes breves, sin tablas anchas |
+| Canal externo del agente (chat) | `text`, `short` | Mensajes breves, sin tablas anchas; el agente decide cómo entregarlos |
 | Email | `text`, `normal`/`detailed` | Más contexto y atribución |
 | Web / panel | `json` + render en cliente | El backend no genera HTML de UI |
 | PDF (documentos) | HTML → PDF (`WeasyPrint`) | Plantillas de documento, no de chat |
