@@ -62,14 +62,25 @@ class AuthSettings:
     jwt_audience: str = "praxis-mcp"
     jwt_expires_in: timedelta = timedelta(minutes=30)
     api_keys_file: str | None = None
+    oidc_issuer: str | None = None
+    oidc_audience: str | None = None
+    oidc_jwks_uri: str | None = None
+
+    @property
+    def oidc_enabled(self) -> bool:
+        return bool(self.oidc_issuer)
 
     def __post_init__(self) -> None:
-        if self.jwt_algorithm != "HS256":
-            raise ValueError("Solo se admite HS256 en el MVP")
+        if self.jwt_algorithm != "HS256" and not self.oidc_enabled:
+            raise ValueError("Solo se admite HS256 para JWT local; configura OIDC para RS256")
         if self.jwt_secret is not None and len(self.jwt_secret) < 32:
             raise ValueError("PRAXIS_JWT_SECRET debe tener al menos 32 caracteres")
-        if self.required and not self.jwt_secret:
-            raise ValueError("PRAXIS_JWT_SECRET es obligatorio cuando PRAXIS_AUTH_REQUIRED=true")
+        if self.required and not self.jwt_secret and not self.oidc_enabled:
+            raise ValueError(
+                "PRAXIS_JWT_SECRET u OIDC es obligatorio cuando PRAXIS_AUTH_REQUIRED=true"
+            )
+        if self.oidc_enabled and not self.oidc_audience:
+            raise ValueError("PRAXIS_OIDC_AUDIENCE es obligatorio cuando OIDC está configurado")
         if self.jwt_expires_in <= timedelta(0):
             raise ValueError("PRAXIS_JWT_EXPIRES_MINUTES debe ser positivo")
 
@@ -78,6 +89,7 @@ class AuthSettings:
         values = os.environ if env is None else env
         secret = values.get("PRAXIS_JWT_SECRET") or values.get("PRAXIS_SECRET_KEY")
         minutes = int(values.get("PRAXIS_JWT_EXPIRES_MINUTES", "30"))
+        oidc_issuer = (values.get("PRAXIS_OIDC_ISSUER") or "").strip() or None
         return cls(
             required=_truthy(values.get("PRAXIS_AUTH_REQUIRED", "false")),
             jwt_secret=secret,
@@ -86,6 +98,9 @@ class AuthSettings:
             jwt_audience=values.get("PRAXIS_JWT_AUDIENCE", "praxis-mcp"),
             jwt_expires_in=timedelta(minutes=minutes),
             api_keys_file=values.get("PRAXIS_API_KEYS_FILE") or None,
+            oidc_issuer=oidc_issuer,
+            oidc_audience=(values.get("PRAXIS_OIDC_AUDIENCE") or "").strip() or None,
+            oidc_jwks_uri=(values.get("PRAXIS_OIDC_JWKS_URI") or "").strip() or None,
         )
 
 
@@ -137,6 +152,13 @@ class ApiKeyRecord:
             expires_at=expires_at,
             is_active=is_active,
         )
+
+
+class TokenVerifier:
+    """Verifies bearer tokens and returns trusted claims."""
+
+    def verify(self, token: str) -> _TokenClaims:
+        raise NotImplementedError
 
 
 class ApiKeyStore:
@@ -221,6 +243,7 @@ def authenticate_headers(
     channel: str,
     settings: AuthSettings,
     api_key_store: ApiKeyStore,
+    token_verifier: TokenVerifier | None = None,
 ) -> ToolContext:
     """Build a trusted execution context from HTTP headers."""
     normalized = {key.lower(): value for key, value in headers.items()}
@@ -238,7 +261,8 @@ def authenticate_headers(
                 ErrorCode.INVALID_TOKEN,
                 "La cabecera Authorization debe usar el esquema Bearer.",
             )
-        claims = _decode_token(token, settings)
+        verifier = token_verifier or build_token_verifier(settings)
+        claims = verifier.verify(token)
         return ToolContext(
             request_id=request_id,
             user_id=claims.user_id,
@@ -297,11 +321,13 @@ class AuthMiddleware:
         settings: AuthSettings,
         api_key_store: ApiKeyStore,
         tool_access_policy: ToolAccessPolicy,
+        token_verifier: TokenVerifier | None = None,
     ) -> None:
         self.app = app
         self.settings = settings
         self.api_key_store = api_key_store
         self.tool_access_policy = tool_access_policy
+        self.token_verifier = token_verifier or build_token_verifier(settings)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -323,6 +349,7 @@ class AuthMiddleware:
                 channel=channel,
                 settings=self.settings,
                 api_key_store=self.api_key_store,
+                token_verifier=self.token_verifier,
             )
         except AuthError as error:
             response = JSONResponse(
@@ -346,6 +373,93 @@ class _TokenClaims:
     company_id: str
     role: str
     scopes: frozenset[str]
+
+
+class LocalJwtVerifier(TokenVerifier):
+    def __init__(self, settings: AuthSettings) -> None:
+        self.settings = settings
+
+    def verify(self, token: str) -> _TokenClaims:
+        return _decode_token(token, self.settings)
+
+
+class OidcVerifier(TokenVerifier):
+    def __init__(self, settings: AuthSettings) -> None:
+        if not settings.oidc_issuer or not settings.oidc_audience:
+            raise ValueError("OIDC no está configurado")
+        self.settings = settings
+        self._jwks_uri = settings.oidc_jwks_uri
+        self._jwk_client: jwt.PyJWKClient | None = None
+
+    def _resolve_jwks_uri(self) -> str:
+        if self._jwks_uri:
+            return self._jwks_uri
+        import httpx
+
+        issuer = (self.settings.oidc_issuer or "").rstrip("/")
+        url = f"{issuer}/.well-known/openid-configuration"
+        try:
+            response = httpx.get(url, timeout=5.0)
+            response.raise_for_status()
+            data = response.json()
+        except Exception as error:
+            raise AuthError(
+                ErrorCode.PROVIDER_UNAVAILABLE,
+                "No se pudo descubrir la configuración OIDC.",
+            ) from error
+        payload = cast(dict[str, Any], data) if isinstance(data, dict) else {}
+        raw_jwks = payload.get("jwks_uri")
+        if not isinstance(raw_jwks, str) or not raw_jwks:
+            raise AuthError(ErrorCode.INVALID_TOKEN, "La configuración OIDC no incluye jwks_uri.")
+        self._jwks_uri = raw_jwks
+        return raw_jwks
+
+    def _client(self) -> jwt.PyJWKClient:
+        if self._jwk_client is None:
+            self._jwk_client = jwt.PyJWKClient(self._resolve_jwks_uri(), cache_keys=True)
+        return self._jwk_client
+
+    def verify(self, token: str) -> _TokenClaims:
+        try:
+            signing_key = self._client().get_signing_key_from_jwt(token)
+            payload = jwt.decode(
+                token,
+                signing_key.key,
+                algorithms=["RS256", "RS384", "RS512", "ES256"],
+                audience=self.settings.oidc_audience,
+                issuer=self.settings.oidc_issuer,
+                options={"require": ["sub", "exp", "iss", "aud"]},
+            )
+        except jwt.ExpiredSignatureError as error:
+            raise AuthError(ErrorCode.INVALID_TOKEN, "El token ha caducado.") from error
+        except jwt.InvalidTokenError as error:
+            raise AuthError(ErrorCode.INVALID_TOKEN, "El token no es válido.") from error
+        except AuthError:
+            raise
+        except Exception as error:
+            raise AuthError(
+                ErrorCode.PROVIDER_UNAVAILABLE,
+                "No se pudo verificar el token OIDC.",
+            ) from error
+        return _claims_from_payload(payload)
+
+
+def build_token_verifier(settings: AuthSettings) -> TokenVerifier:
+    if settings.oidc_enabled:
+        return OidcVerifier(settings)
+    return LocalJwtVerifier(settings)
+
+
+def _claims_from_payload(payload: Mapping[str, Any]) -> _TokenClaims:
+    try:
+        return _TokenClaims(
+            user_id=_text(payload.get("sub"), "sub"),
+            company_id=_uuid_text(payload.get("company_id"), "company_id"),
+            role=_role(payload.get("role")),
+            scopes=_scopes(payload.get("scopes")),
+        )
+    except ValueError as error:
+        raise AuthError(ErrorCode.INVALID_TOKEN, "El token contiene claims inválidos.") from error
 
 
 def _decode_token(token: str, settings: AuthSettings) -> _TokenClaims:
@@ -391,15 +505,7 @@ def _decode_token(token: str, settings: AuthSettings) -> _TokenClaims:
             "El token supera la vida máxima configurada.",
         )
 
-    try:
-        return _TokenClaims(
-            user_id=_text(payload.get("sub"), "sub"),
-            company_id=_uuid_text(payload.get("company_id"), "company_id"),
-            role=_role(payload.get("role")),
-            scopes=_scopes(payload.get("scopes")),
-        )
-    except ValueError as error:
-        raise AuthError(ErrorCode.INVALID_TOKEN, "El token contiene claims inválidos.") from error
+    return _claims_from_payload(payload)
 
 
 def _authenticate_api_key(raw_key: str, store: ApiKeyStore) -> ApiKeyRecord:
