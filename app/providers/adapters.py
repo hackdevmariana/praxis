@@ -29,6 +29,7 @@ from app.providers.google_calendar_adapters import (
 )
 from app.providers.holded_adapters import HoldedAccountingConnector
 from app.providers.renewals import set_renewal_repository
+from app.providers.s3_document_adapters import S3Config, S3DocumentRepository, S3DocumentStore
 from app.providers.savings import set_savings_repository
 
 
@@ -122,10 +123,26 @@ def configure_adapters(engine: AsyncEngine | None = None, *, reset: bool = False
     renderer = None
     ocr = None
     repository = None
-    if os.getenv("PRAXIS_DOCUMENTS_ADAPTER", "").lower() == "local":
+    documents_adapter = os.getenv("PRAXIS_DOCUMENTS_ADAPTER", "").lower()
+    if documents_adapter == "local":
         root = Path(os.getenv("PRAXIS_DOCUMENTS_DIR", "/var/lib/praxis/documents"))
         store = LocalFileDocumentStore(root)
         repository = LocalFileDocumentRepository(root)
+    elif documents_adapter == "s3":
+        bucket = os.getenv("PRAXIS_S3_BUCKET", "").strip()
+        if bucket:
+            config = S3Config(
+                bucket=bucket,
+                endpoint_url=os.getenv("PRAXIS_S3_ENDPOINT_URL") or None,
+                region_name=os.getenv("PRAXIS_S3_REGION", "us-east-1"),
+                access_key_id=os.getenv("PRAXIS_S3_ACCESS_KEY_ID") or None,
+                secret_access_key=os.getenv("PRAXIS_S3_SECRET_ACCESS_KEY") or None,
+                force_path_style=_flag("PRAXIS_S3_FORCE_PATH_STYLE", default=False),
+                signed_url_ttl_seconds=_int("PRAXIS_S3_SIGNED_URL_TTL_SECONDS", 900),
+                server_side_encryption=os.getenv("PRAXIS_S3_SERVER_SIDE_ENCRYPTION") or None,
+            )
+            store = S3DocumentStore(config)
+            repository = S3DocumentRepository(config)
     if os.getenv("PRAXIS_PDF_RENDERER", "").lower() == "weasyprint":
         renderer = WeasyPrintInvoiceRenderer()
     if os.getenv("PRAXIS_OCR_ADAPTER", "").lower() == "tesseract":
