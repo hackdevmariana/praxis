@@ -24,6 +24,8 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - Semantic-router local opcional en el gateway (`fastembed` + `intfloat/multilingual-e5-small`) y catálogo de delegación al arnés sin llamada LLM server-side.
 - Motor `app/sim/` de pipelines declarativas con traza por paso, consolidación de avisos y errores con `pipeline`/`step`.
 - 2 simuladores compuestos `praxis-sim`: `sim.solar_investment` y `sim.hiring_decision`, con specs, golden cases y catálogo actualizado.
+- Adaptador documental S3/MinIO (`PRAXIS_DOCUMENTS_ADAPTER=s3`) con blobs/secuencias/índice en bucket, ETag/`IfMatch`, URLs firmadas y SSE opcional.
+- Verificación OIDC bearer/JWKS (solo verificación, sin login): `TokenVerifier` con `LocalJwtVerifier` HS256 y `OidcVerifier` RS256/384/512/ES256, validación `iss/aud/exp` y claims `company_id/role/scopes`.
 
 ### Changed
 
