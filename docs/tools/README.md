@@ -109,7 +109,7 @@ tool: dominio.accion
 
 ### Extras v2
 
-Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energía y las cinco de legal/sim v2 ya están implementadas; las 25 specs v2 están cerradas en código.
+Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energía, las cinco de legal/sim y las dos simulaciones compuestas v2 ya están implementadas; las 27 specs v2 están cerradas en código.
 
 | Tool | Spec |
 |---|---|
@@ -138,6 +138,8 @@ Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energ�
 | `legal.severance_calc` | [`legal/severance_calc.md`](legal/severance_calc.md) |
 | `sim.solar_payback` | [`sim/solar_payback.md`](sim/solar_payback.md) |
 | `sim.hiring_simulator` | [`sim/hiring_simulator.md`](sim/hiring_simulator.md) |
+| `sim.solar_investment` | [`sim/solar_investment.md`](sim/solar_investment.md) |
+| `sim.hiring_decision` | [`sim/hiring_decision.md`](sim/hiring_decision.md) |
 
 ### Backlog
 
