@@ -191,7 +191,7 @@
 - [x] `finance.bank_transactions` — movimientos `booked` de GoCardless con caché de 5 min, totales y metadatos de connector.
 - [x] `finance.accounting_snapshot` — cuentas y apuntes de Holded con paginación por `cursor` y totales debe/haber.
 - [x] Adaptadores fail-closed con variables `PRAXIS_BANK_ADAPTER` y `PRAXIS_ACCOUNTING_ADAPTER`, fixtures `respx` y mapeo de errores 401/403/429.
-- [x] Tests, specs §8, catálogo y documentación actualizados (46 tools / 49 specs).
+- [x] Tests, specs §8, catálogo y documentación actualizados (46 tools / 49 specs en ese hito).
 
 ### Semantic-router y delegación v2
 
@@ -202,9 +202,16 @@
 - [x] Tests con embedder falso, umbral/empate/fail-closed y catálogo sin tools efectivas.
 - [x] Documentación, variables de entorno y ADR-009 actualizados.
 
+### `praxis-sim` v2
+
+- [x] `app/sim/` con `PipelineSpec`, `StepTrace`, ejecución de pasos y errores trazados con `pipeline`/`step`.
+- [x] `sim.solar_investment` — compone `sim.solar_payback` y `energy.carbon_footprint` con factor de carbono opcional.
+- [x] `sim.hiring_decision` — compone `sim.hiring_simulator` y `legal.severance_calc` de forma condicional.
+- [x] Tests golden, traza, avisos, paso omitido y fallo de paso; specs §8 y catálogo actualizados (48 tools / 51 specs).
+
 ### Pendiente del roadmap v2
 
-- [ ] S3/MinIO, OIDC y simuladores `praxis-sim`.
+- [ ] S3/MinIO y OIDC.
 
 ## Huecos y decisiones pendientes
 
