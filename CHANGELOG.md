@@ -22,6 +22,8 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - 2 tools v2 con conectores sandbox: `finance.bank_transactions` (GoCardless) y `finance.accounting_snapshot` (Holded).
 - Adaptadores fail-closed de GoCardless y Holded configurables por entorno, con caché TTL, paginación, mapeo de errores y specs dedicadas.
 - Semantic-router local opcional en el gateway (`fastembed` + `intfloat/multilingual-e5-small`) y catálogo de delegación al arnés sin llamada LLM server-side.
+- Motor `app/sim/` de pipelines declarativas con traza por paso, consolidación de avisos y errores con `pipeline`/`step`.
+- 2 simuladores compuestos `praxis-sim`: `sim.solar_investment` y `sim.hiring_decision`, con specs, golden cases y catálogo actualizado.
 
 ### Changed
 
