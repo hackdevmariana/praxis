@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **46 herramientas implementadas** (21 MVP y 25 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 49 specs (21 MVP, 25 v2 —25 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **48 herramientas implementadas** (21 MVP y 27 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 51 specs (21 MVP, 27 v2 —27 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -33,7 +33,7 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Documentos | [`documents.extract_invoice`](tools/documents/extract_invoice.md), [`documents.generate_invoice`](tools/documents/generate_invoice.md) |
 | Alertas | [`alerts.contract_renewal`](tools/alerts/contract_renewal.md) |
 | Legal | [`legal.severance_calc`](tools/legal/severance_calc.md), [`legal.collective_agreement`](tools/legal/collective_agreement.md), [`legal.company_risk`](tools/legal/company_risk.md) |
-| Simuladores | [`sim.hiring_simulator`](tools/sim/hiring_simulator.md), [`sim.solar_payback`](tools/sim/solar_payback.md) |
+| Simuladores | [`sim.hiring_simulator`](tools/sim/hiring_simulator.md), [`sim.solar_payback`](tools/sim/solar_payback.md), [`sim.solar_investment`](tools/sim/solar_investment.md), [`sim.hiring_decision`](tools/sim/hiring_decision.md) |
 
 ---
 
@@ -780,11 +780,45 @@ Simula autoconsumo fotovoltaico, excedentes, payback, VPN y CO₂ evitado.
 
 Salida: `{ annual_generation_kwh, self_consumed_kwh, exported_kwh, first_year_savings, payback_years, npv, lifetime_savings, co2_avoided_kg, cashflows, currency }`. Aviso `payback_not_reached` si no se alcanza en el horizonte.
 
+### `sim.solar_investment` — v0.1.0
+
+Compone `sim.solar_payback` y `energy.carbon_footprint` en un simulador versionado con traza de pasos.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permisos: `sim.read`, `energy.read` · Clasificación: `business`
+- Proveedor: determinista (pipeline) · Caché: n/a
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `annual_consumption_kwh` / `pv_kwp` / `capex` | Decimal | Todos > 0 |
+| `electricity_price_eur_kwh` / `export_price_eur_kwh` | Decimal | 5 decimales |
+| `years` / `discount_rate_pct` | int / Decimal | 1-40 y 0-20 |
+| `carbon_factor_kg_per_kwh` | Decimal (opcional) | Si se aporta, genera aviso `custom_factors` |
+
+Salida: `{ simulator, version, steps, warnings, payback_years, npv, first_year_savings, annual_generation_kwh, self_consumed_kwh, exported_kwh, avoided_kgco2e, currency }`. `steps` conserva herramienta, versión, fuente y avisos de cada paso.
+
+### `sim.hiring_decision` — v0.1.0
+
+Compone `sim.hiring_simulator` y, solo si hay fechas, `legal.severance_calc`.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permisos: `sim.read`, `legal.read` · Clasificación: `business`
+- Proveedor: determinista (pipeline) · Caché: n/a
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `headcount` / `gross_annual_salary` | int / Decimal | 1-100 y salario > 0 |
+| `expected_annual_revenue_per_employee` / `gross_margin_pct` | Decimal (opcionales) | Deben aportarse juntos |
+| `severance_start_date` / `severance_end_date` | date (opcionales) | Deben aportarse juntos; activan el paso `severance` |
+| `dismissal_type` | enum | `objective`, `improper` o `temporary` |
+
+Salida: `{ simulator, version, steps, warnings, total_annual_employer_cost, first_year_total_cost, net_annual_impact, payback_months, severance_amount, currency }`. Sin fechas, `severance_amount` es `null` y `steps` contiene solo `costs`.
+
 ---
 
 ## Backlog documentado
 
-Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las veinticinco tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
+Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las veintisiete tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
 
 | Categoría | Ejemplos (aspiracionales; solo algunos tienen spec) | Estado |
 |---|---|---|
@@ -801,4 +835,4 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 49 specs (21 MVP, 25 v2 —25 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 51 specs (21 MVP, 27 v2 —27 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
