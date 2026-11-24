@@ -22,4 +22,4 @@ No duplica lógica de cálculo: la compone a partir de `praxis-core` (hoy materi
 - El LLM solo redacta el informe final; nunca calcula.
 - Los simuladores son auditables y versionables por separado.
 - `praxis-knowledge` se mantiene como fuente de contexto y normas, sin lógica operativa.
-- Los simuladores quedan en v2; se documentan desde ya para no acoplar el core.
+- Los simuladores quedan en v2; `app/sim/` materializa el motor y `sim.solar_investment` / `sim.hiring_decision` son las primeras pipelines implementadas.
