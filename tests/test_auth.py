@@ -83,9 +83,18 @@ def test_auth_enabled_requires_jwt_secret() -> None:
         AuthSettings(required=True)
 
 
-def test_only_hs256_is_supported() -> None:
+def test_only_hs256_is_supported_for_local_jwt() -> None:
     with pytest.raises(ValueError, match="HS256"):
         AuthSettings(required=True, jwt_secret=SECRET, jwt_algorithm="RS256")
+
+    settings = AuthSettings(
+        required=True,
+        jwt_secret=SECRET,
+        jwt_algorithm="RS256",
+        oidc_issuer="https://issuer.example.com",
+        oidc_audience="praxis-mcp",
+    )
+    assert settings.oidc_enabled is True
 
 
 def test_jwt_builds_trusted_context() -> None:
