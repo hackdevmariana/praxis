@@ -22,6 +22,8 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.0.44",
     "unidecode>=1.4.0",
     "uvicorn[standard]>=0.54.0",
+    "boto3>=1.42.0",
+    "cryptography>=46.0.0",
     "weasyprint>=66.0",
 ]
 
