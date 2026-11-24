@@ -1,6 +1,6 @@
 # ADR-005: Almacenamiento de documentos en el VPS (MVP)
 
-- **Estado:** aceptado
+- **Estado:** aceptado (ampliado por ADR-010 para S3/MinIO)
 - **Fecha:** 2026-11-12
 
 ## Contexto
