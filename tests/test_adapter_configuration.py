@@ -27,6 +27,7 @@ from app.providers.google_calendar import get_calendar_connector
 from app.providers.google_calendar_adapters import GoogleCalendarConnector
 from app.providers.holded_adapters import HoldedAccountingConnector
 from app.providers.renewals import get_renewal_repository
+from app.providers.s3_document_adapters import S3DocumentRepository, S3DocumentStore
 from app.providers.savings import get_savings_repository
 
 CTX = ToolContext(request_id="test")
@@ -63,6 +64,21 @@ def test_configure_adapters_from_environment(
     assert isinstance(get_invoice_renderer(CTX), WeasyPrintInvoiceRenderer)
     assert isinstance(get_invoice_ocr(CTX), TesseractInvoiceOcr)
     assert isinstance(get_alert_notifier(CTX), SmtpAlertNotifier)
+
+
+def test_configure_s3_document_adapters_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PRAXIS_DOCUMENTS_ADAPTER", "s3")
+    monkeypatch.setenv("PRAXIS_S3_BUCKET", "praxis-docs")
+    monkeypatch.setenv("PRAXIS_S3_ENDPOINT_URL", "http://localhost:9000")
+    monkeypatch.setenv("PRAXIS_S3_REGION", "us-east-1")
+    monkeypatch.setenv("PRAXIS_S3_ACCESS_KEY_ID", "minio")
+    monkeypatch.setenv("PRAXIS_S3_SECRET_ACCESS_KEY", "minio123")
+
+    configure_adapters(reset=True)
+
+    assert isinstance(get_document_store(CTX), S3DocumentStore)
+    assert isinstance(get_artifact_store(CTX), S3DocumentStore)
+    assert isinstance(get_document_repository(CTX), S3DocumentRepository)
 
 
 def test_configure_sql_repositories_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
