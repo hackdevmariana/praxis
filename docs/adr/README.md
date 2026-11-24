@@ -13,5 +13,7 @@ Decisiones de arquitectura aceptadas para PRAXIS. Se numeran de forma secuencial
 | [ADR-007](007-praxis-sim-vertical.md) | `praxis-sim` como vertical de simuladores | aceptado | 2026-11-12 |
 | [ADR-008](008-manual-company-data-ingest.md) | Ingesta manual de datos de empresa en el MVP | aceptado | 2026-11-12 |
 | [ADR-009](009-gateway-semantic-delegated-llm.md) | Semantic-router local y delegación LLM en el gateway | aceptado | 2026-11-23 |
+| [ADR-010](010-s3-minio-document-storage.md) | Almacenamiento de documentos en S3/MinIO | aceptado | 2026-11-24 |
+| [ADR-011](011-oidc-token-verification.md) | Verificación OIDC de tokens bearer | aceptado | 2026-11-24 |
 
 Volver al [índice de documentación](../README.md).
