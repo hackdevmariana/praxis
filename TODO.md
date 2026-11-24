@@ -211,7 +211,7 @@
 
 ### Pendiente del roadmap v2
 
-- [ ] S3/MinIO y OIDC.
+- [x] S3/MinIO (adaptador documental, ETag/IfMatch, URLs firmadas, SSE opcional) y verificación OIDC bearer/JWKS (sin login).
 
 ## Huecos y decisiones pendientes
 
