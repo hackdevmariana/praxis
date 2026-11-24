@@ -12,9 +12,9 @@ version: 0.1.0
 - **Credenciales externas:** tokens OAuth y claves de API son objetivo de robo.
 - **Datos personales:** nóminas, NIF, IBAN y agendas requieren protección reforzada (GDPR).
 
-## Autenticación (MVP) — implementado
+## Autenticación (MVP + v2 OIDC) — implementado
 
-Sin OIDC/Keycloak en el MVP (v2). El servidor acepta dos credenciales:
+El servidor acepta credenciales locales (MVP) y, opcionalmente, verificación OIDC (v2). PRAXIS no implementa login OIDC; solo verifica bearer tokens emitidos por un IdP.
 
 | Credencial | Cabecera | Uso |
 |---|---|---|
@@ -22,14 +22,15 @@ Sin OIDC/Keycloak en el MVP (v2). El servidor acepta dos credenciales:
 | API key | `X-API-Key: <key_id>.<secret>` | Cliente máquina a máquina |
 
 - **API key:** formato `<key_id>.<secret>`; se almacena únicamente el hash **Argon2id** (`argon2-cffi`) de la clave completa, nunca en claro. El prefijo `key_id` permite localizar un único registro sin verificar todos los hashes. El registro incluye `user_id`, `company_id`, `role`, `scopes`, `expires_at` e `is_active`.
-- **JWT:** firmado por la instalación con **HS256** (`PyJWT`, sin `python-jose`), claims obligatorios `sub`, `company_id`, `role`, `scopes`, `iat`, `exp`, `iss` y `aud`. Vida máxima por defecto: 30 minutos; el secreto debe tener al menos 32 caracteres.
+- **JWT local:** firmado por la instalación con **HS256** (`PyJWT`, sin `python-jose`), claims obligatorios `sub`, `company_id`, `role`, `scopes`, `iat`, `exp`, `iss` y `aud`. Vida máxima por defecto: 30 minutos; el secreto debe tener al menos 32 caracteres.
+- **OIDC (v2, solo verificación):** si `PRAXIS_OIDC_ISSUER` y `PRAXIS_OIDC_AUDIENCE` están configurados, PRAXIS valida bearer JWT RS256/384/512/ES256 contra JWKS del IdP (discovery o `PRAXIS_OIDC_JWKS_URI`). Verifica `iss`, `aud`, `exp` y exige claims `company_id`, `role`, `scopes`; si faltan, fail-closed.
 - **Identidad:** `ToolContext` se construye exclusivamente desde el token o la API key. Nunca se acepta `company_id` del cuerpo de la petición.
 - **Confirmación:** las tools con efectos leen `X-PRAXIS-Confirm: true`. El ejecutor también rechaza la llamada si falta, antes de invocar el handler.
 - **Modo desarrollo:** `PRAXIS_AUTH_REQUIRED=false` (por defecto en local) crea un contexto con scope comodín `*`. En producción debe valer `true`; un scope `*` real se rechaza.
 - **MCP OAuth:** `authlib` se reserva al flujo OAuth de Google Calendar (por usuario), no a la identidad de PRAXIS.
 - **2FA/TOTP** (`pyotp`): backlog cercano; barato y demandado por gestorías.
 
-Variables: `PRAXIS_AUTH_REQUIRED`, `PRAXIS_JWT_SECRET` (o `PRAXIS_SECRET_KEY`), `PRAXIS_JWT_ALGORITHM=HS256`, `PRAXIS_JWT_ISSUER`, `PRAXIS_JWT_AUDIENCE`, `PRAXIS_JWT_EXPIRES_MINUTES` y `PRAXIS_API_KEYS_FILE`.
+Variables: `PRAXIS_AUTH_REQUIRED`, `PRAXIS_JWT_SECRET` (o `PRAXIS_SECRET_KEY`), `PRAXIS_JWT_ALGORITHM=HS256`, `PRAXIS_JWT_ISSUER`, `PRAXIS_JWT_AUDIENCE`, `PRAXIS_JWT_EXPIRES_MINUTES`, `PRAXIS_API_KEYS_FILE`, `PRAXIS_OIDC_ISSUER`, `PRAXIS_OIDC_AUDIENCE`, `PRAXIS_OIDC_JWKS_URI`.
 
 Operación:
 
@@ -96,10 +97,10 @@ CREATE POLICY tenant_isolation ON document
 
 ### Almacenamiento de documentos
 
-- MVP en el VPS, con nombres opacos (UUID) y ruta fuera del webroot.
+- MVP local en VPS (`PRAXIS_DOCUMENTS_ADAPTER=local`), con nombres opacos (UUID) y ruta fuera del webroot.
+- v2 S3/MinIO (`PRAXIS_DOCUMENTS_ADAPTER=s3`): blobs, secuencias e índice en bucket; ETag/`IfMatch` para escrituras condicionales; URLs firmadas con TTL configurable; SSE opcional (`PRAXIS_S3_SERVER_SIDE_ENCRYPTION`).
 - Validación de cabecera y tamaño en el adaptador (objetivo: `python-magic`, no incluido en el MVP).
-- Límite de tamaño y antivirus/escaneo en v2.
-- v2: S3/MinIO con URLs firmadas y cifrado en reposo.
+- Límite de tamaño y antivirus/escaneo pendientes.
 
 ## Protección de datos
 
