@@ -21,7 +21,7 @@ Este documento consolida el diseño objetivo de dominios, compatibilidad y aisla
 
 | Grupo | Tablas | `company_id` | RLS |
 |---|---|---|---|
-| Global compartido | `Location`, `EnergyPrice`, `DataSource`, `FiscalCalendarRule`, `LegalNorm`, `RuleParameter`, `TaxRate`, `KnowledgeSource` (genérica), `KnowledgeDocument` (genérica), `KnowledgeChunk` (genérica), `Plan` | No | No aplica |
+| Global compartido | `Location`, `EnergyPrice`, `DataSource`, `FiscalCalendarRule`, `LegalNorm`, `RuleParameter`, `TaxRate`, `KnowledgeSource` (genérica), `KnowledgeDocument` (genérica), `KnowledgeChunk` (genérica), `Plan`, `design_templates` | No | No aplica |
 | Tenant-scoped | `User`, `Company`, `Membership`, `TenantProfile`, `Client`, `Supplier`, `Contract`, `Order`, `Document`, `DocumentExtraction`, `DocumentComparison`, `Event`, `Task`, `CompanyTaxObligation`, `KPI`, `KPIThreshold`, `Budget`, `CashFlowProjection`, `Loan`, `AlertRule`, `AlertEvent`, `Notification`, `EnergyBill`, `EnergyConsumptionProfile`, `CarbonFootprint`, `Employee`, `Leave`, `PayrollEntry`, `Metric`, `AnomalyDetection`, `Score`, `Message`, `QRCode`, `AuditLog`, `DataConsent`, `Integration`, `IntegrationCredential`, `SyncLog`, `Subscription`, `UsageRecord`, `Invoice`, `SavingsEntry` | Sí | Sí |
 
 > `User` no es estrictamente de una empresa (puede pertenecer a varias vía `Membership`), pero sus datos se filtran por las empresas a las que tiene acceso. Las entidades hijas de tenant (`Score`, `AuditLog`, `DataConsent`, `Notification`, `IntegrationCredential`, `SyncLog`, `Invoice`) **heredan** `company_id` para poder aplicar RLS y borrado GDPR.
@@ -33,7 +33,7 @@ Este documento consolida el diseño objetivo de dominios, compatibilidad y aisla
 - La política usa `current_setting('praxis.company_id', true)::uuid`. Si no hay contexto, la consulta no devuelve filas tenant.
 - `app/db/rls.py` fija el valor con `set_config('praxis.company_id', :company_id, true)` dentro de la transacción; `company_session(engine, company_id)` es el único acceso recomendado.
 - La migración crea el rol no superusuario `praxis_app` con permisos DML. Las pruebas de aislamiento se conectan con ese rol para que RLS no sea bypassado por el propietario/superusuario.
-- `data_sources` es global y no lleva RLS; es visible desde cualquier contexto de empresa.
+- `data_sources` y `design_templates` son globales y no llevan RLS; visibles desde cualquier contexto. `design_templates` almacena tokens de diseño ingeridos offline (ADR-012/013), con `content_hash` UNIQUE y selección determinista por seed.
 
 ## Dominio 1 — Identity
 
