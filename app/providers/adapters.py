@@ -9,6 +9,7 @@ from app.providers.accounting import set_accounting_connector
 from app.providers.alerts import SmtpAlertNotifier, set_alert_notifier, set_alert_rule_repository
 from app.providers.banking import set_bank_connector
 from app.providers.contracts import set_contract_repository
+from app.providers.design import set_design_repository
 from app.providers.document_adapters import (
     LocalFileDocumentRepository,
     LocalFileDocumentStore,
@@ -69,6 +70,7 @@ def configure_adapters(engine: AsyncEngine | None = None, *, reset: bool = False
         set_artifact_store(None)
         set_savings_repository(None)
         set_renewal_repository(None)
+        set_design_repository(None)
 
     if os.getenv("PRAXIS_CALENDAR_ADAPTER", "").lower() == "google":
         static_token = os.getenv("PRAXIS_GOOGLE_ACCESS_TOKEN")
@@ -173,6 +175,10 @@ def configure_adapters(engine: AsyncEngine | None = None, *, reset: bool = False
             set_savings_repository(SqlSavingsRepository(engine))
         if os.getenv("PRAXIS_RENEWAL_REPOSITORY", "").lower() == "sql":
             set_renewal_repository(SqlRenewalRepository(engine))
+        if os.getenv("PRAXIS_DESIGN_REPOSITORY", "").lower() == "sql":
+            from app.db.repositories import SqlDesignTemplateRepository
+
+            set_design_repository(SqlDesignTemplateRepository(engine))
 
     if os.getenv("PRAXIS_ALERT_NOTIFIER", "").lower() == "smtp":
         host = os.getenv("SMTP_HOST", "")
