@@ -207,7 +207,14 @@
 - [x] `app/sim/` con `PipelineSpec`, `StepTrace`, ejecución de pasos y errores trazados con `pipeline`/`step`.
 - [x] `sim.solar_investment` — compone `sim.solar_payback` y `energy.carbon_footprint` con factor de carbono opcional.
 - [x] `sim.hiring_decision` — compone `sim.hiring_simulator` y `legal.severance_calc` de forma condicional.
-- [x] Tests golden, traza, avisos, paso omitido y fallo de paso; specs §8 y catálogo actualizados (48 tools / 51 specs).
+- [x] Tests golden, traza, avisos, paso omitido y fallo de paso; specs §8 y catálogo actualizados (52 tools / 55 specs).
+
+### Design tokens v2 (ADR-012/013)
+
+- [x] Tabla global `design_templates` (migración `0005`, sin RLS, `content_hash` UNIQUE) y `PRAXIS_DESIGN_REPOSITORY=sql`.
+- [x] Tools `design.palette`, `design.typography`, `design.layout`, `design.system` (v1.0.0, `design.read`, deterministas por seed/brand_key, contraste WCAG, taxonomía normalizada, JSON puro).
+- [x] Ingesta offline `scripts/ingest_design_templates.py` (regex + Ollama híbrido opcional, anti zip-slip, `--delete-zip` solo tras BD OK).
+- [x] Specs ADR-012/013, docs y tests de design/ingesta.
 
 ### Pendiente del roadmap v2
 
