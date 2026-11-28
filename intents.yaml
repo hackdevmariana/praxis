@@ -95,3 +95,24 @@ units:
       - "pasa 10 c a f"
     patterns:
       - "^(convierte|convertir|pasa) .* (a|en) .*$"
+design:
+  palette:
+    description: Obtener una paleta de diseño por roles.
+    tool: design.palette
+    params: {}
+    requires: []
+    examples:
+      - "dame una paleta de colores moderna"
+      - "genera una paleta dark minimal"
+    patterns:
+      - ".*(paleta|colores de diseño|palette).*"
+  system:
+    description: Obtener un sistema de diseño completo.
+    tool: design.system
+    params: {}
+    requires: []
+    examples:
+      - "dame un sistema de diseño para una landing"
+      - "genera un design system corporate"
+    patterns:
+      - ".*(sistema de diseño|design system).*"
