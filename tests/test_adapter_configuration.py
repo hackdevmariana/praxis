@@ -9,6 +9,7 @@ from app.providers.accounting import get_accounting_connector
 from app.providers.adapters import configure_adapters
 from app.providers.alerts import SmtpAlertNotifier, get_alert_notifier
 from app.providers.banking import get_bank_connector
+from app.providers.design import get_design_repository
 from app.providers.document_adapters import (
     LocalFileDocumentRepository,
     LocalFileDocumentStore,
@@ -82,15 +83,21 @@ def test_configure_s3_document_adapters_from_environment(monkeypatch: pytest.Mon
 
 
 def test_configure_sql_repositories_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.db.repositories import SqlRenewalRepository, SqlSavingsRepository
+    from app.db.repositories import (
+        SqlDesignTemplateRepository,
+        SqlRenewalRepository,
+        SqlSavingsRepository,
+    )
 
     monkeypatch.setenv("PRAXIS_SAVINGS_REPOSITORY", "sql")
     monkeypatch.setenv("PRAXIS_RENEWAL_REPOSITORY", "sql")
+    monkeypatch.setenv("PRAXIS_DESIGN_REPOSITORY", "sql")
     engine = create_async_engine("postgresql+asyncpg://praxis:praxis@localhost/praxis")
     try:
         configure_adapters(engine, reset=True)
 
         assert isinstance(get_savings_repository(CTX), SqlSavingsRepository)
         assert isinstance(get_renewal_repository(CTX), SqlRenewalRepository)
+        assert isinstance(get_design_repository(CTX), SqlDesignTemplateRepository)
     finally:
         asyncio.run(engine.dispose())
