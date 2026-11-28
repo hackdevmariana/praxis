@@ -9,6 +9,7 @@ Utilidades de desarrollo, datos y operación local. Se ejecutan desde la raíz d
 | `hash_api_key.py` | Genera el hash Argon2id de una API key sin mostrarla. | `uv run python scripts/hash_api_key.py` |
 | `issue_token.py` | Emite un JWT de desarrollo para probar REST/MCP. | Ver ejemplo abajo. |
 | `seed_demo.py` | Crea o actualiza los tenants demo y las fuentes globales. | `uv run python scripts/seed_demo.py` |
+| `ingest_design_templates.py` | Ingesta offline de zips a `design_templates` (regex/Ollama híbrido, anti zip-slip). | `uv run python scripts/ingest_design_templates.py --input-dir ./zips` |
 
 ## Ejemplos
 
