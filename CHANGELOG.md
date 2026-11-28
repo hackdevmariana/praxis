@@ -26,8 +26,10 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - 2 simuladores compuestos `praxis-sim`: `sim.solar_investment` y `sim.hiring_decision`, con specs, golden cases y catálogo actualizado.
 - Adaptador documental S3/MinIO (`PRAXIS_DOCUMENTS_ADAPTER=s3`) con blobs/secuencias/índice en bucket, ETag/`IfMatch`, URLs firmadas y SSE opcional.
 - Verificación OIDC bearer/JWKS (solo verificación, sin login): `TokenVerifier` con `LocalJwtVerifier` HS256 y `OidcVerifier` RS256/384/512/ES256, validación `iss/aud/exp` y claims `company_id/role/scopes`.
+- Design tokens (ADR-012/013): `design_templates` global + `PRAXIS_DESIGN_REPOSITORY=sql`; tools `design.palette/typography/layout/system` (JSON puro, seed/brand_key, contraste WCAG, taxonomía normalizada); ingesta offline `scripts/ingest_design_templates.py`.
 
 ### Changed
+- Catálogo actualizado a 52 tools / 55 specs (21 MVP, 31 v2 implementadas, 3 backlog).
 
 - Configuración de Ruff, Pyright y cobertura ampliada a `channels/`.
 - Roadmap v2: los webhooks y la mensajería (WhatsApp/Telegram) quedan fuera de alcance; la comunicación con el usuario la hace el agente/cliente.
