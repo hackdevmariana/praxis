@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **48 herramientas implementadas** (21 MVP y 27 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 51 specs (21 MVP, 27 v2 —27 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **52 herramientas implementadas** (21 MVP y 31 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 55 specs (21 MVP, 31 v2 —31 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -34,6 +34,7 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Alertas | [`alerts.contract_renewal`](tools/alerts/contract_renewal.md) |
 | Legal | [`legal.severance_calc`](tools/legal/severance_calc.md), [`legal.collective_agreement`](tools/legal/collective_agreement.md), [`legal.company_risk`](tools/legal/company_risk.md) |
 | Simuladores | [`sim.hiring_simulator`](tools/sim/hiring_simulator.md), [`sim.solar_payback`](tools/sim/solar_payback.md), [`sim.solar_investment`](tools/sim/solar_investment.md), [`sim.hiring_decision`](tools/sim/hiring_decision.md) |
+| Diseño | [`design.palette`](tools/design/palette.md), [`design.typography`](tools/design/typography.md), [`design.layout`](tools/design/layout.md), [`design.system`](tools/design/system.md) |
 
 ---
 
@@ -762,6 +763,51 @@ Estima coste anual y de primer año de una contratación, con retorno y payback 
 
 Salida: `{ employer_cost_per_employee, total_annual_employer_cost, monthly_cost_per_employee, monthly_total_cost, one_off_costs, first_year_total_cost, annual_revenue_total, annual_gross_profit_total, net_annual_impact, payback_months, currency }`. El payback sigue los golden cases: `one_off_costs / ((net_annual_impact / headcount) / 12)`.
 
+## Diseño (v2)
+
+### `design.palette` — v1.0.0
+
+Devuelve una paleta de diseño por roles desde `design_templates` (BD global). Determinista con seed.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permisos: `design.read` · Clasificación: `public`
+- Proveedor: DB (`PRAXIS_DESIGN_REPOSITORY=sql`) · Caché: n/a
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `seed` | string? | `null` → genera `secrets.token_urlsafe(8)` y lo devuelve en `metadata.seed` |
+| `mode` / `mood` | enum? | Filtros opcionales |
+| `contrast` | `aa`/`aaa`/`none` | Default `aa` |
+| `exclude_ids` | UUID[] | Excluye plantillas |
+
+Salida: `{ template_id, seed, mode, mood, palette{background,text,primary,secondary,tertiary,border,radius,shadow}, contrast_ratio_bg_text }`.
+
+### `design.typography` — v1.0.0
+
+Devuelve pairing tipográfico desde `design_templates`.
+
+- `read_only: true`, `idempotent: true` · Permisos: `design.read` · Clasificación: `public`
+
+Salida: `{ template_id, seed, mood, typography{heading,body,mono,weights,scale_ratio,fallback_stack} }`.
+
+### `design.layout` — v1.0.0
+
+Devuelve estructura de página normalizada (JSON puro, sin HTML).
+
+- `read_only: true`, `idempotent: true` · Permisos: `design.read` · Clasificación: `public`
+
+Salida: `{ template_id, seed, page_type, sections[{kind,purpose,elements}], raw_sections[] }`.
+
+### `design.system` — v1.0.0
+
+Selecciona una misma plantilla y devuelve sistema completo (paleta + tipografía + estructura). Coherencia por `seed` o `brand_key`.
+
+- `read_only: true`, `idempotent: true` · Permisos: `design.read` · Clasificación: `public`
+
+Salida: `{ template_id, seed, brand_key, mode, mood, page_type, palette, typography, sections, raw_sections }`.
+
+---
+
 ### `sim.solar_payback` — v0.1.0
 
 Simula autoconsumo fotovoltaico, excedentes, payback, VPN y CO₂ evitado.
@@ -835,4 +881,4 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 51 specs (21 MVP, 27 v2 —27 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 55 specs (21 MVP, 31 v2 —31 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
