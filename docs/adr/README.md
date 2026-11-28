@@ -15,5 +15,7 @@ Decisiones de arquitectura aceptadas para PRAXIS. Se numeran de forma secuencial
 | [ADR-009](009-gateway-semantic-delegated-llm.md) | Semantic-router local y delegación LLM en el gateway | aceptado | 2026-11-23 |
 | [ADR-010](010-s3-minio-document-storage.md) | Almacenamiento de documentos en S3/MinIO | aceptado | 2026-11-24 |
 | [ADR-011](011-oidc-token-verification.md) | Verificación OIDC de tokens bearer | aceptado | 2026-11-24 |
+| [ADR-012](012-deterministic-design-tokens.md) | Tokens de diseño deterministas con seed | aceptado | 2026-11-24 |
+| [ADR-013](013-offline-llm-ingestion.md) | Ingesta offline de plantillas con LLM local | aceptado | 2026-11-24 |
 
 Volver al [índice de documentación](../README.md).
