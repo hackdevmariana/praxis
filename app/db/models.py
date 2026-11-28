@@ -180,3 +180,19 @@ class DataSourceRow(Base):
     base_url: Mapped[str | None] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DesignTemplateRow(Base):
+    __tablename__ = "design_templates"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    source_name: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(Text, unique=True)
+    mood: Mapped[str | None] = mapped_column(String(40))
+    page_type: Mapped[str | None] = mapped_column(String(40))
+    mode: Mapped[str | None] = mapped_column(String(20))
+    palette: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    typography: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    structure: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    extracted_by: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
