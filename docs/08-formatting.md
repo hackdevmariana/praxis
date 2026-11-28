@@ -63,6 +63,8 @@ Modos de tono/nivel para canales humanos:
   "summary": "IVA (21%) de 1.000,00 € = 210,00 €. Total: 1.210,00 €."
 }
 ```
+Tools de diseño (`design.*`) usan `source="design_templates_db"`, `source_type="database"` y `result_type` `design_tokens`/`design_layout`/`design_system`; incluyen `seed` en `metadata_extra`.
+
 
 - `summary` es **opcional** y siempre derivado de `data`, nunca generado por LLM.
 - Importes como **string decimal** para preservar exactitud.
