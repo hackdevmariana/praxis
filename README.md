@@ -14,7 +14,7 @@ Su valor no es la cantidad de herramientas, sino que cada resultado responda de 
 ## Estado
 
 **Fase 2 — v2 (en curso).** Las 21 tools del MVP, 10 tools v2 de finanzas/tesorería (`finance.business_kpi`, `finance.ebitda`, `finance.break_even`, `finance.cashflow_13w`, `finance.budget_variance`, `finance.kpi_status`, `finance.invoice_aging`, `finance.factoring_simulation`, `finance.bank_transactions` y `finance.accounting_snapshot`)
-, 4 tools v2 de compras (`procurement.detect_price_increase`, `procurement.savings_ledger`, `procurement.renewal_calendar` y `procurement.rfp_generation`) y 6 tools v2 de energía (`energy.carbon_footprint`, `energy.tariff_simulator`, `energy.self_consumption_payback`, `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie`) y 5 tools v2 de legal/sim (`legal.severance_calc`, `legal.collective_agreement`, `legal.company_risk`, `sim.hiring_simulator` y `sim.solar_payback`) están registradas y expuestas por REST y MCP; el toolchain, la autenticación, el control de toolsets por tenant, la idempotencia y el registro de ejecución funcionan con stores en memoria o SQLAlchemy protegidos por RLS. El esquema, el seeder demo y los defaults §8 del MVP están cerrados. Los adaptadores reales de Google Calendar, GoCardless, Holded, OCR, renderizado PDF, almacenamiento de documentos, repositorio de contratos, notificación SMTP y repositorios SQL de ahorros/renovaciones ya están disponibles; siguen pendientes la validación legal, el QR v3 y el resto del roadmap v2.
+, 4 tools v2 de compras (`procurement.detect_price_increase`, `procurement.savings_ledger`, `procurement.renewal_calendar` y `procurement.rfp_generation`), 6 tools v2 de energía (`energy.carbon_footprint`, `energy.tariff_simulator`, `energy.self_consumption_payback`, `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie`), 5 tools v2 de legal/sim (`legal.severance_calc`, `legal.collective_agreement`, `legal.company_risk`, `sim.hiring_simulator` y `sim.solar_payback`) y 4 tools v2 de design (`design.palette`, `design.typography`, `design.layout` y `design.system`) están registradas y expuestas por REST y MCP; el toolchain, la autenticación, el control de toolsets por tenant, la idempotencia y el registro de ejecución funcionan con stores en memoria o SQLAlchemy protegidos por RLS. El esquema, el seeder demo y los defaults §8 del MVP están cerrados. Los adaptadores reales de Google Calendar, GoCardless, Holded, OCR, renderizado PDF, almacenamiento de documentos, repositorio de contratos, notificación SMTP y repositorios SQL de ahorros/renovaciones ya están disponibles; siguen pendientes la validación legal, el QR v3 y el resto del roadmap v2.
  El estado detallado está en [`TODO.md`](TODO.md) y el alcance canónico en [`docs/02-mvp-scope.md`](docs/02-mvp-scope.md).
 
 ## Arquitectura en una frase
@@ -57,7 +57,7 @@ curl http://127.0.0.1:8000/health
 # {"status":"ok","service":"praxis","version":"0.1.0","tools":48}
 ```
 
-El catálogo incluye 48 tools (21 del MVP y 27 v2) y se puede invocar por REST:
+El catálogo incluye 52 tools (21 del MVP y 31 v2) y se puede invocar por REST:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/tools/finance.vat \
