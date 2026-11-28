@@ -7,6 +7,7 @@ from app.providers.alerts import set_alert_notifier, set_alert_rule_repository
 from app.providers.banking import set_bank_connector
 from app.providers.cache import clear_all_caches
 from app.providers.contracts import set_contract_repository
+from app.providers.design import set_design_repository
 from app.providers.documents import (
     set_artifact_store,
     set_document_adapters,
@@ -34,3 +35,4 @@ def clear_runtime_state() -> None:
     set_artifact_store(None)
     set_savings_repository(None)
     set_renewal_repository(None)
+    set_design_repository(None)
