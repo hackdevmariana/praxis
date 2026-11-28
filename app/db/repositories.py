@@ -4,19 +4,21 @@ from datetime import date
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.db.models import (
     AlertEventRow,
     AlertRuleRow,
     CalendarEventRow,
     ContractRow,
+    DesignTemplateRow,
     SavingsEntryRow,
 )
 from app.db.rls import company_session
 from app.errors import ErrorCode, ToolError
 from app.providers.alerts import AlertEventRecord, AlertRuleRecord
 from app.providers.contracts import ContractRecord
+from app.providers.design import DesignFilters, DesignTemplate
 from app.providers.google_calendar import PersistedEvent
 from app.providers.renewals import RenewalRecord
 from app.providers.savings import SavingsEntryRecord
@@ -184,3 +186,98 @@ class SqlRenewalRepository:
                     )
                 )
             return renewals
+
+
+class SqlDesignTemplateRepository:
+    """Global (no RLS) design template repository."""
+
+    def __init__(self, engine: AsyncEngine) -> None:
+        self.engine = engine
+
+    def _to_record(self, row: DesignTemplateRow) -> DesignTemplate:
+        return DesignTemplate(
+            id=row.id,
+            source_name=row.source_name,
+            content_hash=row.content_hash,
+            mood=row.mood,
+            page_type=row.page_type,
+            mode=row.mode,
+            palette=dict(row.palette),
+            typography=dict(row.typography),
+            structure=dict(row.structure),
+            extracted_by=row.extracted_by,
+            created_at=row.created_at,
+        )
+
+    def _filtered_stmt(self, filters: DesignFilters):
+        stmt = select(DesignTemplateRow)
+        if filters.mood:
+            stmt = stmt.where(DesignTemplateRow.mood == filters.mood)
+        if filters.page_type:
+            stmt = stmt.where(DesignTemplateRow.page_type == filters.page_type)
+        if filters.mode:
+            stmt = stmt.where(DesignTemplateRow.mode == filters.mode)
+        if filters.exclude_ids:
+            stmt = stmt.where(DesignTemplateRow.id.notin_(list(filters.exclude_ids)))
+        return stmt.order_by(DesignTemplateRow.content_hash.asc(), DesignTemplateRow.id.asc())
+
+    async def pick(self, *, seed: str, filters: DesignFilters) -> DesignTemplate | None:
+        from hashlib import sha256
+
+        async with AsyncSession(self.engine) as session:
+            stmt = self._filtered_stmt(filters)
+            rows = (await session.scalars(stmt)).all()
+            if not rows:
+                return None
+            index = int(sha256(seed.encode()).hexdigest(), 16) % len(rows)
+            return self._to_record(rows[index])
+
+    async def get(self, template_id: UUID) -> DesignTemplate | None:
+        async with AsyncSession(self.engine) as session:
+            row = await session.get(DesignTemplateRow, template_id)
+            return self._to_record(row) if row else None
+
+    async def count(self, *, filters: DesignFilters) -> int:
+        async with AsyncSession(self.engine) as session:
+            stmt = self._filtered_stmt(filters)
+            rows = (await session.scalars(stmt)).all()
+            return len(rows)
+
+    async def upsert(self, template: DesignTemplate) -> DesignTemplate:
+        async with AsyncSession(self.engine) as session:
+            existing = (
+                await session.scalars(
+                    select(DesignTemplateRow).where(
+                        DesignTemplateRow.content_hash == template.content_hash
+                    )
+                )
+            ).first()
+            if existing is not None:
+                existing.source_name = template.source_name
+                existing.mood = template.mood
+                existing.page_type = template.page_type
+                existing.mode = template.mode
+                existing.palette = template.palette
+                existing.typography = template.typography
+                existing.structure = template.structure
+                existing.extracted_by = template.extracted_by
+                await session.commit()
+                await session.refresh(existing)
+                return self._to_record(existing)
+
+            row = DesignTemplateRow(
+                id=template.id,
+                source_name=template.source_name,
+                content_hash=template.content_hash,
+                mood=template.mood,
+                page_type=template.page_type,
+                mode=template.mode,
+                palette=template.palette,
+                typography=template.typography,
+                structure=template.structure,
+                extracted_by=template.extracted_by,
+            )
+            session.add(row)
+            await session.commit()
+            await session.refresh(row)
+            return self._to_record(row)
