@@ -7,7 +7,7 @@ import pytest
 
 import app.providers.document_adapters as adapters
 from app.errors import ToolError
-from app.providers.documents import StoredDocument, set_document_adapters
+from app.providers.documents import StoredArtifact, StoredDocument, set_document_adapters
 from app.tools.documents.extract_invoice.schemas import ExtractInvoiceInput
 from app.tools.documents.extract_invoice.tool import extract_invoice
 from tests.test_documents_extract_invoice import CTX, DOCUMENT_ID, install_document
@@ -59,6 +59,56 @@ def test_local_document_store_roundtrip(tmp_path: Path) -> None:
 
     assert isinstance(document, StoredDocument)
     assert document.content == b"%PDF-1.7 fake"
+
+
+def test_local_artifact_store_supports_qr_formats_and_find(tmp_path: Path) -> None:
+    store = adapters.LocalFileDocumentStore(tmp_path)
+    document_id = uuid4()
+
+    path = asyncio.run(
+        store.save_artifact(
+            company_id=COMPANY_ID,
+            document_id=document_id,
+            document_type="qr",
+            extension="png",
+            content=b"\x89PNG\r\n",
+            index_key="qr:png-key",
+        )
+    )
+    assert path.endswith(f"{document_id}.png")
+
+    found = asyncio.run(store.find(company_id=COMPANY_ID, index_key="qr:png-key"))
+    assert isinstance(found, StoredArtifact)
+    assert found.document_id == document_id
+    assert found.path == path
+    assert asyncio.run(store.find(company_id=COMPANY_ID, index_key="qr:missing")) is None
+
+    svg_id = uuid4()
+    svg_path = asyncio.run(
+        store.save_artifact(
+            company_id=COMPANY_ID,
+            document_id=svg_id,
+            document_type="qr",
+            extension="svg",
+            content=b"<svg/>",
+            index_key="qr:svg-key",
+        )
+    )
+    assert svg_path.endswith(f"{svg_id}.svg")
+    assert (tmp_path / COMPANY_ID / f"{svg_id}.svg").read_bytes() == b"<svg/>"
+
+    with pytest.raises(ToolError) as error:
+        asyncio.run(
+            store.save_artifact(
+                company_id=COMPANY_ID,
+                document_id=svg_id,
+                document_type="qr",
+                extension="gif",
+                content=b"GIF89a",
+                index_key="qr:gif-key",
+            )
+        )
+    assert error.value.code == "invalid_params"
 
 
 def test_weasyprint_renderer_reports_missing_dependency(monkeypatch: pytest.MonkeyPatch) -> None:
