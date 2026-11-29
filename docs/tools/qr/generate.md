@@ -1,5 +1,5 @@
 ---
-estado: backlog
+estado: v2
 version: 0.2.0
 tool: qr.generate
 ---
@@ -40,6 +40,12 @@ Reglas:
 - `track_scans=true` exige URL absoluta `http(s)`; se rechazan `javascript:`, `data:` y rutas relativas.
 - Con `track_scans=false` el QR es estático y no requiere ningún endpoint.
 - El QR no se envía a terceros ni se registra el contenido en logs.
+
+**Decisiones implementadas:**
+
+- Implementado: generación estática con `segno` (SVG) y `Pillow` (PNG); el PNG mide exactamente `size_px × size_px` (escala entera + redimensionado `LANCZOS`) y el SVG es escalable. Los bytes son deterministas y `checksum_sha256` se calcula sobre el archivo guardado.
+- Implementado: dedupe por `index_key = "qr:" + sha256(json canónico de los parámetros)` mediante `ArtifactStore.find` (índice local/S3). Un hit devuelve `deduplicated=true` con el `document_id` y `path` existentes.
+- Implementado: `track_scans=true` valida primero que `expires_at` sea futura y después devuelve `provider_unavailable` (fail-closed) mientras no exista el servicio de enlaces (v3); `tracking_url` y `slug` son `null`.
 
 ## 3. Contrato Pydantic
 
@@ -98,13 +104,13 @@ class QrOutput(BaseModel):
 | Tamaño fuera de rango | `size_px=32` | error `invalid_params` |
 | Repetición | mismo contenido y parámetros | `deduplicated=true` |
 | Texto largo | 2.001 caracteres | error `invalid_params` |
-| QR con seguimiento | `track_scans=true`, URL `https` | QR apunta a `/r/{slug}` |
+| QR con seguimiento | `track_scans=true`, URL `https` | `provider_unavailable` hasta v3; nunca se entrega un QR estático en su lugar |
 | Seguimiento sin URL | `track_scans=true`, `content="hola"` | error `invalid_params` |
 | Caducidad sin seguimiento | `expires_at` con `track_scans=false` | error `invalid_params` |
 | Caducidad pasada | `expires_at` anterior a hoy | error `invalid_params` |
-| Enlace caducado | `GET /r/{slug}` tras `expires_at` | `404`, sin redirección |
+| Enlace caducado | `GET /r/{slug}` tras `expires_at` | v3: `404`, sin redirección |
 | Servicio caído | enlaces no disponibles | error `provider_unavailable` |
-| Stats sin API key | `GET /api/v1/qr/links/{slug}/stats` | error `permission_denied` |
+| Stats sin API key | `GET /api/v1/qr/links/{slug}/stats` | v3: error `permission_denied` |
 
 ## 5. Seguimiento de escaneos (v3)
 
@@ -145,4 +151,4 @@ El seguimiento requiere un servicio HTTP propio, fuera del núcleo determinista;
 - Pendiente: múltiples enlaces al mismo destino mediante `idempotency_key`; decisión de producto.
 - Pendiente: agregación y exportación de estadísticas; retención definitiva; validación legal.
 - Pendiente: límites de almacenamiento y caducidad de documentos; validación legal.
-- Pendiente: promover a spec completa cuando entre en el MVP.
+- Implementado: spec promovida a v2 con golden cases y tests de límites, errores, permisos, dedupe y propiedad de roundtrip de los módulos en `tests/test_qr_generate.py`.
