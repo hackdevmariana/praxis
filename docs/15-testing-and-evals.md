@@ -85,7 +85,7 @@ Con `testcontainers` (PostgreSQL real):
 
 Con la capa de canal implementada en `channels/`:
 
-- **Dataset**: `tests/fixtures/routing_phrases.json`, con frases en español para las cinco intenciones de la tanda y casos fuera de alcance.
+- **Dataset**: `tests/fixtures/routing_phrases.json`, con frases en español para las siete intenciones de solo lectura configuradas (incluye `design.*`) y casos fuera de alcance.
 - **Suites**: `tests/channels/test_router.py` (golden, clarificación, ambigüedad y determinismo con Hypothesis), `tests/channels/test_evals.py` (métricas), `tests/channels/test_semantic.py` (embedder falso, umbral, empate y fail-closed) y `tests/channels/test_fallback.py` (catálogo de solo lectura y sin ejecución).
 - Métricas: accuracy de tool correcta, entidad extraída correcta y tasa de fallback al arnés.
 - Umbrales actuales: golden 100 %, accuracy de tool ≥ 95 %, entidades ≥ 90 % y falsos positivos en tools efectivas = 0.
@@ -106,7 +106,7 @@ Cada escenario valida JSON de salida, metadatos completos y registro en `ToolExe
 
 - `ruff` para lint/format.
 - `pyright` en modo estricto.
-- `pip-audit` para dependencias *(pendiente de automatizar)*.
+- `pip-audit` para dependencias (automatizado en CI con `uv export --frozen` + `uvx pip-audit`).
 - Cobertura objetivo: ≥ 90 % en lógica determinista; ≥ 80 % global.
 
 ## CI mínimo
