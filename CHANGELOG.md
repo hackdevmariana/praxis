@@ -28,9 +28,10 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - Adaptador documental S3/MinIO (`PRAXIS_DOCUMENTS_ADAPTER=s3`) con blobs/secuencias/índice en bucket, ETag/`IfMatch`, URLs firmadas y SSE opcional.
 - Verificación OIDC bearer/JWKS (solo verificación, sin login): `TokenVerifier` con `LocalJwtVerifier` HS256 y `OidcVerifier` RS256/384/512/ES256, validación `iss/aud/exp` y claims `company_id/role/scopes`.
 - Design tokens (ADR-012/013): `design_templates` global + `PRAXIS_DESIGN_REPOSITORY=sql`; tools `design.palette/typography/layout/system` (JSON puro, seed/brand_key, contraste WCAG, taxonomía normalizada); ingesta offline `scripts/ingest_design_templates.py`.
+- Tool v2 `qr.generate`: QR PNG/SVG determinista con `segno`/`Pillow`, dedupe por hash en `ArtifactStore.find` y fallo `provider_unavailable` para `track_scans` (servicio de enlaces en v3).
 
 ### Changed
-- Catálogo actualizado a 52 tools / 55 specs (21 MVP, 31 v2 implementadas, 3 backlog).
+- Catálogo actualizado a 53 tools / 55 specs (21 MVP, 32 v2 implementadas, 2 backlog).
 
 - Configuración de Ruff, Pyright y cobertura ampliada a `channels/`.
 - Roadmap v2: los webhooks y la mensajería (WhatsApp/Telegram) quedan fuera de alcance; la comunicación con el usuario la hace el agente/cliente.
