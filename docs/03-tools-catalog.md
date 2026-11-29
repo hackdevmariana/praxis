@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **52 herramientas implementadas** (21 MVP y 31 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 55 specs (21 MVP, 31 v2 —31 implementadas— y 3 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **53 herramientas implementadas** (21 MVP y 32 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 55 specs (21 MVP, 32 v2 —32 implementadas— y 2 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -30,7 +30,7 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Compras | [`procurement.tpv_savings`](tools/procurement/tpv_savings.md), [`procurement.compare_offers`](tools/procurement/compare_offers.md), [`procurement.detect_price_increase`](tools/procurement/detect_price_increase.md), [`procurement.savings_ledger`](tools/procurement/savings_ledger.md), [`procurement.renewal_calendar`](tools/procurement/renewal_calendar.md), [`procurement.rfp_generation`](tools/procurement/rfp_generation.md) |
 | Energía | [`energy.carbon_footprint`](tools/energy/carbon_footprint.md), [`energy.tariff_simulator`](tools/energy/tariff_simulator.md), [`energy.self_consumption_payback`](tools/energy/self_consumption_payback.md), [`energy.pvpc_hourly`](tools/energy/pvpc_hourly.md), [`energy.cheapest_hours`](tools/energy/cheapest_hours.md), [`energy.omie`](tools/energy/omie.md) |
 | Agenda | [`calendar.list_events`](tools/calendar/list_events.md), [`calendar.create_event`](tools/calendar/create_event.md) |
-| Documentos | [`documents.extract_invoice`](tools/documents/extract_invoice.md), [`documents.generate_invoice`](tools/documents/generate_invoice.md) |
+| Documentos | [`documents.extract_invoice`](tools/documents/extract_invoice.md), [`documents.generate_invoice`](tools/documents/generate_invoice.md), [`qr.generate`](tools/qr/generate.md) |
 | Alertas | [`alerts.contract_renewal`](tools/alerts/contract_renewal.md) |
 | Legal | [`legal.severance_calc`](tools/legal/severance_calc.md), [`legal.collective_agreement`](tools/legal/collective_agreement.md), [`legal.company_risk`](tools/legal/company_risk.md) |
 | Simuladores | [`sim.hiring_simulator`](tools/sim/hiring_simulator.md), [`sim.solar_payback`](tools/sim/solar_payback.md), [`sim.solar_investment`](tools/sim/solar_investment.md), [`sim.hiring_decision`](tools/sim/hiring_decision.md) |
@@ -667,6 +667,27 @@ Genera una factura o albarán en PDF mediante un renderizador HTML → PDF inyec
 
 Salida: `{ document_id, invoice_id, pdf_path, number, date, due_date, base, vat, total, currency, document_type, deduplicated }`.
 
+### `qr.generate` — v1.0.0
+
+Codifica texto o una URL en un QR determinista (`segno` + `Pillow`) y lo guarda como documento del tenant.
+
+- `read_only: false`, `idempotent: true` (dedupe por hash de contenido y parámetros), `requires_confirmation: false`
+- Permiso: `documents.write` · Clasificación: `public`
+- PNG de `size_px × size_px` exactos (`image/png`) o SVG escalable (`image/svg+xml`); `checksum_sha256` sobre los bytes guardados, nombre de fichero UUID.
+- `track_scans=true` valida la caducidad y devuelve `provider_unavailable` (fail-closed) hasta que exista el servicio de enlaces (v3); `tracking_url`/`slug` son `null`.
+
+| Entrada | Tipo |
+|---|---|
+| `content` | str (1–2.000 caracteres) |
+| `size_px` | int (64–2.000, por defecto 512) |
+| `error_correction` | enum: `L`, `M` (por defecto), `Q`, `H` |
+| `format` | enum: `png` (por defecto), `svg` |
+| `margin_modules` | int (0–10, por defecto 4) |
+| `track_scans` | bool (por defecto `false`) |
+| `expires_at` | datetime (solo con `track_scans`) |
+
+Salida: `{ document_id, path, format, size_px, mime_type, checksum_sha256, deduplicated, tracking_url, slug }`.
+
 ---
 
 ## Alertas
@@ -864,7 +885,7 @@ Salida: `{ simulator, version, steps, warnings, total_annual_employer_cost, firs
 
 ## Backlog documentado
 
-Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las veintisiete tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
+Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2`. Las treinta y dos tools v2 ya implementadas están en el resumen anterior; esta tabla recoge el resto del backlog. Sirven de guía y deben cumplir los criterios de entrada de [`02-mvp-scope.md`](02-mvp-scope.md#criterios-de-entrada-para-herramientas-de-backlog). Las specs completas están en el [índice de herramientas](tools/README.md).
 
 | Categoría | Ejemplos (aspiracionales; solo algunos tienen spec) | Estado |
 |---|---|---|
@@ -878,7 +899,7 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Estadística | media/mediana/moda, desviación, correlación, regresión, CAGR, anomalías | backlog |
 | Marketing/ventas | CAC, LTV, churn, MRR/ARR, ROI de campaña, NPS | backlog |
 | Operaciones/calidad | OEE, tasa de defectos, rotación de inventario, punto de pedido, stock de seguridad | backlog |
-| Utilidades | QR, auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
+| Utilidades | auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 55 specs (21 MVP, 31 v2 —31 implementadas— y 3 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 55 specs (21 MVP, 32 v2 —32 implementadas— y 2 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
