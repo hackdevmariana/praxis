@@ -10,7 +10,7 @@ def test_safe_extract_rejects_zip_slip(tmp_path: Path):
     with zipfile.ZipFile(zip_path, "w") as zf:
         zf.writestr("../evil.txt", "x")
     try:
-        getattr(ingest_mod, "_safe_extract")(zip_path, tmp_path / "out")
+        ingest_mod._safe_extract(zip_path, tmp_path / "out")  # pyright: ignore[reportPrivateUsage]
         raise AssertionError("debería haber fallado")
     except ValueError:
         pass
