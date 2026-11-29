@@ -18,7 +18,8 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - 3 tools v2 de energía con datos externos: `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie`; spec `energy.omie` y capturas reales ESIOS/OMIE en tests.
 - 5 tools v2 de legal y simulación: `legal.severance_calc`, `legal.collective_agreement` (con snapshot local REGCON), `legal.company_risk` (con snapshot local BORME/Concursal), `sim.hiring_simulator` y `sim.solar_payback`.
 - 4 tools v2 de finanzas/tesorería: `finance.budget_variance`, `finance.kpi_status`, `finance.invoice_aging` y `finance.factoring_simulation`.
-- Gateway determinista en `channels/` con `intents.yaml`, router regex → fuzzy, extracción de entidades, endpoint `POST /api/gateway/v1/messages` y 5 intenciones de solo lectura.
+- Gateway determinista en `channels/` con `intents.yaml`, router regex → fuzzy, extracción de entidades, endpoint `POST /api/gateway/v1/messages` y 7 intenciones de solo lectura.
+- Cobertura de evals del gateway para `design.palette` y `design.system` (24 frases) y auditoría `pip-audit` en CI.
 - 2 tools v2 con conectores sandbox: `finance.bank_transactions` (GoCardless) y `finance.accounting_snapshot` (Holded).
 - Adaptadores fail-closed de GoCardless y Holded configurables por entorno, con caché TTL, paginación, mapeo de errores y specs dedicadas.
 - Semantic-router local opcional en el gateway (`fastembed` + `intfloat/multilingual-e5-small`) y catálogo de delegación al arnés sin llamada LLM server-side.
@@ -33,11 +34,14 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 
 - Configuración de Ruff, Pyright y cobertura ampliada a `channels/`.
 - Roadmap v2: los webhooks y la mensajería (WhatsApp/Telegram) quedan fuera de alcance; la comunicación con el usuario la hace el agente/cliente.
+- Acciones de CI actualizadas a `actions/checkout@v5` y `astral-sh/setup-uv@v7` (Node 24).
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- Patrones de `design.*` en `intents.yaml` normalizados sin tildes, para que matcheen por regex tras `unidecode`.
 
 ### Security
