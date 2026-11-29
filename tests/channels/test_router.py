@@ -28,6 +28,8 @@ def test_all_intents_are_read_only() -> None:
         ("súmale el 21% a 300", "finance.vat_add", "finance.vat"),
         ("valida este email juan@example.com", "validation.email_phone", "validate.email_phone"),
         ("convierte 5 km a millas", "units.convert", "units.convert"),
+        ("dame una paleta de colores moderna", "design.palette", "design.palette"),
+        ("dame un sistema de diseño para una landing", "design.system", "design.system"),
     ],
 )
 def test_golden_routes(message: str, intent: str, tool: str) -> None:
