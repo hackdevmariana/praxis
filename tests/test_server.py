@@ -17,7 +17,7 @@ from app.auth import (
     issue_access_token,
 )
 from app.main import create_app
-from app.providers.documents import set_artifact_store
+from app.providers.documents import StoredArtifact, set_artifact_store
 from app.providers.renewals import set_renewal_repository
 from app.providers.savings import set_savings_repository
 from app.registry import registry
@@ -175,6 +175,9 @@ class _EmptyRenewalRepository:
 
 
 class _FakeArtifactStore:
+    async def find(self, *, company_id: str, index_key: str) -> StoredArtifact | None:
+        return None
+
     async def save_artifact(
         self,
         *,
