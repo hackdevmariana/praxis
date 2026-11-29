@@ -105,7 +105,7 @@ design:
       - "dame una paleta de colores moderna"
       - "genera una paleta dark minimal"
     patterns:
-      - ".*(paleta|colores de diseño|palette).*"
+      - ".*(paleta|colores de diseno|palette).*"
   system:
     description: Obtener un sistema de diseño completo.
     tool: design.system
@@ -115,4 +115,4 @@ design:
       - "dame un sistema de diseño para una landing"
       - "genera un design system corporate"
     patterns:
-      - ".*(sistema de diseño|design system).*"
+      - ".*(sistema de diseno|design system).*"
