@@ -13,7 +13,7 @@ from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 from app.errors import ErrorCode, ToolError
-from app.providers.documents import StoredDocument
+from app.providers.documents import StoredArtifact, StoredDocument
 
 T = TypeVar("T")
 
@@ -114,6 +114,28 @@ class S3DocumentStore:
         )
         return f"{company}/{filename}"
 
+    async def find(
+        self,
+        *,
+        company_id: str,
+        index_key: str,
+    ) -> StoredArtifact | None:
+        company = self.company(company_id)
+        index, _ = await self._read_index(company)
+        entry = index.get(index_key)
+        if not isinstance(entry, dict):
+            return None
+        value = cast(dict[str, Any], entry)
+        raw_id = value.get("document_id")
+        raw_name = value.get("filename")
+        if not isinstance(raw_id, str) or not isinstance(raw_name, str):
+            return None
+        try:
+            document_id = UUID(raw_id)
+        except ValueError:
+            return None
+        return StoredArtifact(document_id=document_id, path=f"{company}/{raw_name}")
+
     async def save_artifact(
         self,
         *,
@@ -124,12 +146,17 @@ class S3DocumentStore:
         content: bytes,
         index_key: str,
     ) -> str:
-        if extension not in {"md", "pdf"}:
+        if extension not in {"md", "pdf", "png", "svg"}:
             raise ToolError(ErrorCode.INVALID_PARAMS, "Extensión de documento no soportada.")
         company = self.company(company_id)
         filename = f"{document_id}.{extension}"
         key = f"{company}/{filename}"
-        content_type = "application/pdf" if extension == "pdf" else "text/markdown; charset=utf-8"
+        content_types = {
+            "pdf": "application/pdf",
+            "png": "image/png",
+            "svg": "image/svg+xml",
+        }
+        content_type = content_types.get(extension, "text/markdown; charset=utf-8")
         await self._put_object(key=key, body=content, content_type=content_type)
         await self._update_index(
             company,
