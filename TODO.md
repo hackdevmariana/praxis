@@ -223,6 +223,6 @@
 ## Huecos y decisiones pendientes
 
 - [x] Cerrar las decisiones §8 con defaults acordados en [`docs/tools/`](docs/tools/README.md); los restantes requieren producto, proveedor o validación legal.
-- [ ] Documentar/implementar el servicio de enlaces QR (`qr.generate`, v3) si se prioriza.
+- [ ] Generación estática de QR (`qr.generate`) implementada; queda el servicio de enlaces con seguimiento de escaneos (v3) si se prioriza.
 - [ ] Revisar `docs/12-legal-notes.md` con validación profesional.
 - [ ] Provisión por entorno de secretos y binarios de sistema (OAuth/Google, Tesseract, WeasyPrint y SMTP).
