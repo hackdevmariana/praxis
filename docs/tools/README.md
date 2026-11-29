@@ -109,7 +109,7 @@ tool: dominio.accion
 
 ### Extras v2
 
-Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energía, las cinco de legal/sim, las dos simulaciones compuestas v2 y las cuatro tools de design ya están implementadas; las 31 specs v2 están cerradas en código.
+Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energía, las cinco de legal/sim, las dos simulaciones compuestas v2, las cuatro tools de design y la generación de QR ya están implementadas; las 32 specs v2 están cerradas en código.
 
 | Tool | Spec |
 |---|---|
@@ -144,6 +144,7 @@ Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energ�
 | `design.typography` | [`design/typography.md`](design/typography.md) |
 | `design.layout` | [`design/layout.md`](design/layout.md) |
 | `design.system` | [`design/system.md`](design/system.md) |
+| `qr.generate` | [`qr/generate.md`](qr/generate.md) |
 
 ### Backlog
 
@@ -151,7 +152,6 @@ Especificaciones ligeras (semántica, contrato y casos), pendientes de promover 
 
 | Tool | Spec |
 |---|---|
-| `qr.generate` | [`qr/generate.md`](qr/generate.md) |
 | `audit.web_basic` | [`audit/web_basic.md`](audit/web_basic.md) |
 | `grants.search_bdns` | [`grants/search_bdns.md`](grants/search_bdns.md) |
 
