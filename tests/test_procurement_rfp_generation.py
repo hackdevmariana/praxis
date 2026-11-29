@@ -12,7 +12,7 @@ from app.clock import MADRID, today
 from app.context import ToolContext
 from app.errors import ErrorCode, ToolError
 from app.execution import execute_tool
-from app.providers.documents import set_artifact_store, set_document_adapters
+from app.providers.documents import StoredArtifact, set_artifact_store, set_document_adapters
 from app.registry import registry
 from app.result import ToolResult
 from app.tools.procurement.rfp_generation.schemas import RfpInput, RfpOutput
@@ -62,6 +62,9 @@ def payload(**overrides: object) -> dict[str, Any]:
 class FakeArtifactStore:
     def __init__(self) -> None:
         self.saved: list[dict[str, Any]] = []
+
+    async def find(self, *, company_id: str, index_key: str) -> StoredArtifact | None:
+        return None
 
     async def save_artifact(
         self,
