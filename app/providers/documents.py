@@ -19,6 +19,12 @@ class StoredDocument:
     content: bytes
 
 
+@dataclass(frozen=True, slots=True)
+class StoredArtifact:
+    document_id: UUID
+    path: str
+
+
 class DocumentRepository(Protocol):
     async def get(self, *, company_id: str, document_id: UUID) -> StoredDocument | None: ...
 
@@ -62,6 +68,13 @@ class DocumentStore(Protocol):
 
 
 class ArtifactStore(Protocol):
+    async def find(
+        self,
+        *,
+        company_id: str,
+        index_key: str,
+    ) -> StoredArtifact | None: ...
+
     async def save_artifact(
         self,
         *,
@@ -125,6 +138,17 @@ class _UnconfiguredDocumentStore:
 
 
 class _UnconfiguredArtifactStore:
+    async def find(
+        self,
+        *,
+        company_id: str,
+        index_key: str,
+    ) -> StoredArtifact | None:
+        raise ToolError(
+            ErrorCode.PROVIDER_UNAVAILABLE,
+            "El almacén de documentos no está configurado.",
+        )
+
     async def save_artifact(
         self,
         *,
