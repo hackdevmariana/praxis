@@ -185,4 +185,4 @@ Estos plazos se documentan como configurables y se validan legalmente (ver [`12-
 - [ ] Rate limiting por tenant/tool.
 - [ ] Retención y borrado GDPR documentados e implementados.
 - [ ] Secretos fuera del repositorio.
-- [ ] Dependencias auditadas (`pip-audit` en CI).
+- [x] Dependencias auditadas (`pip-audit` en CI).
