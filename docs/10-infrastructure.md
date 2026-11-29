@@ -164,13 +164,13 @@ Métricas mínimas:
 
 Pipeline mínimo:
 
-1. `uv sync --frozen`.
+1. `uv sync --frozen` y `uv export --frozen --no-hashes --no-emit-project` + `uvx pip-audit -r ...` (auditoría de dependencias).
 2. `uv run ruff check .` + `uv run ruff format --check .`.
 3. `uv run pyright` (type checking estricto).
 4. `uv run python scripts/check_markdown.py` (enlaces, anclas y frontmatter).
 5. `uv run pytest -q --cov=app --cov-report=xml --cov-fail-under=80` y cobertura ≥ 90 % en lógica determinista.
 6. Tests de integración con `testcontainers[postgres]` (RLS): `uv run pytest -m integration`.
-7. Pendiente de automatizar: `pip-audit`, build de imagen, despliegue a staging y migraciones Alembic antes de arrancar la nueva versión.
+7. Pendiente de automatizar: build de imagen, despliegue a staging y migraciones Alembic antes de arrancar la nueva versión.
 
 Despliegue:
 
