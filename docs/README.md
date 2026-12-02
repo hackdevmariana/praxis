@@ -29,6 +29,7 @@ Punto de entrada único de la documentación de PRAXIS. El alcance canónico del
 | [`15-testing-and-evals.md`](15-testing-and-evals.md) | Tests, propiedades y evaluaciones de routing. |
 | [`16-tool-authoring.md`](16-tool-authoring.md) | Guía para crear herramientas. |
 | [`17-versioning.md`](17-versioning.md) | Versionado, deprecación y cambios incompatibles. |
+| [`18-secrets-and-binaries.md`](18-secrets-and-binaries.md) | Provisión por entorno de secretos y binarios de sistema. |
 
 ## Decisiones y especificaciones
 
