@@ -18,7 +18,7 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - 3 tools v2 de energía con datos externos: `energy.pvpc_hourly`, `energy.cheapest_hours` y `energy.omie`; spec `energy.omie` y capturas reales ESIOS/OMIE en tests.
 - 5 tools v2 de legal y simulación: `legal.severance_calc`, `legal.collective_agreement` (con snapshot local REGCON), `legal.company_risk` (con snapshot local BORME/Concursal), `sim.hiring_simulator` y `sim.solar_payback`.
 - 4 tools v2 de finanzas/tesorería: `finance.budget_variance`, `finance.kpi_status`, `finance.invoice_aging` y `finance.factoring_simulation`.
-- Gateway determinista en `channels/` con `intents.yaml`, router regex → fuzzy, extracción de entidades, endpoint `POST /api/gateway/v1/messages` y 7 intenciones de solo lectura.
+- Gateway determinista en `channels/` con `intents.yaml`, router regex → fuzzy, extracción de entidades, endpoint `POST /api/gateway/v1/messages` y 9 intenciones de solo lectura.
 - Cobertura de evals del gateway para `design.palette` y `design.system` (24 frases) y auditoría `pip-audit` en CI.
 - 2 tools v2 con conectores sandbox: `finance.bank_transactions` (GoCardless) y `finance.accounting_snapshot` (Holded).
 - Adaptadores fail-closed de GoCardless y Holded configurables por entorno, con caché TTL, paginación, mapeo de errores y specs dedicadas.
@@ -28,11 +28,14 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - Adaptador documental S3/MinIO (`PRAXIS_DOCUMENTS_ADAPTER=s3`) con blobs/secuencias/índice en bucket, ETag/`IfMatch`, URLs firmadas y SSE opcional.
 - Verificación OIDC bearer/JWKS (solo verificación, sin login): `TokenVerifier` con `LocalJwtVerifier` HS256 y `OidcVerifier` RS256/384/512/ES256, validación `iss/aud/exp` y claims `company_id/role/scopes`.
 - Design tokens (ADR-012/013): `design_templates` global + `PRAXIS_DESIGN_REPOSITORY=sql`; tools `design.palette/typography/layout/system` (JSON puro, seed/brand_key, contraste WCAG, taxonomía normalizada); ingesta offline `scripts/ingest_design_templates.py`.
+- `grants.search_bdns` (v0.1.0): búsqueda de convocatorias BDNS/SNPSAP (API pública JSON, sin auth) con filtros, paginación, dedupe por `grant_id`, mapeo defensivo, caché 12h y warnings `no_deadline`/`partial_results`/`items_missing_fields`. Spec promovida a `v2`.
+- `audit.web_basic` (v0.1.0): auditoría web básica con cliente HTTP endurecido anti-SSRF (validación DNS por salto, sin redirects a redes privadas/metadata, máx. 5 redirects), sonda TLS, scoring determinista 0-100 y caché 24h. Spec promovida a `v2`.
+- Gateway: intenciones read-only `grants.search` y `audit.web` (9 intenciones totales); `routing_phrases.json` 24→28.
 - Tool v2 `qr.generate`: QR PNG/SVG determinista con `segno`/`Pillow`, dedupe por hash en `ArtifactStore.find` y fallo `provider_unavailable` para `track_scans` (servicio de enlaces en v3).
 
 ### Changed
-- Catálogo actualizado a 53 tools / 55 specs (21 MVP, 32 v2 implementadas, 2 backlog).
 
+- Catálogo cerrado a 55/55: 21 MVP, 34 v2 implementadas, 0 backlog; docs/README/CHANGELOG alineados.
 - Configuración de Ruff, Pyright y cobertura ampliada a `channels/`.
 - Roadmap v2: los webhooks y la mensajería (WhatsApp/Telegram) quedan fuera de alcance; la comunicación con el usuario la hace el agente/cliente.
 - Acciones de CI actualizadas a `actions/checkout@v5` y `astral-sh/setup-uv@v7` (Node 24).
