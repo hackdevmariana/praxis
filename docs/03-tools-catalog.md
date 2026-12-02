@@ -5,7 +5,7 @@ version: 0.1.0
 
 # Catálogo de herramientas
 
-Este documento describe las **53 herramientas implementadas** (21 MVP y 32 v2) y el backlog documentado para la comunidad. La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 55 specs (21 MVP, 32 v2 —32 implementadas— y 2 backlog) está en [`tools/README.md`](tools/README.md).
+Este documento describe las **55 herramientas implementadas** (21 MVP y 34 v2). La definición canónica vive en código (decorador `@tool`); este catálogo es su reflejo navegable. El índice de las 55 specs (21 MVP, 34 v2 —34 implementadas— y 0 backlog) está en [`tools/README.md`](tools/README.md).
 
 ## Convenciones
 
@@ -35,6 +35,8 @@ Cada nombre enlaza a su spec detallada en [`docs/tools/`](tools/README.md).
 | Legal | [`legal.severance_calc`](tools/legal/severance_calc.md), [`legal.collective_agreement`](tools/legal/collective_agreement.md), [`legal.company_risk`](tools/legal/company_risk.md) |
 | Simuladores | [`sim.hiring_simulator`](tools/sim/hiring_simulator.md), [`sim.solar_payback`](tools/sim/solar_payback.md), [`sim.solar_investment`](tools/sim/solar_investment.md), [`sim.hiring_decision`](tools/sim/hiring_decision.md) |
 | Diseño | [`design.palette`](tools/design/palette.md), [`design.typography`](tools/design/typography.md), [`design.layout`](tools/design/layout.md), [`design.system`](tools/design/system.md) |
+| Subvenciones | [`grants.search_bdns`](tools/grants/search_bdns.md) |
+| Auditoría web | [`audit.web_basic`](tools/audit/web_basic.md) |
 
 ---
 
@@ -765,6 +767,44 @@ Salida: `{ company_name, cif, risk_level, score, signals, sources_checked, check
 
 ---
 
+
+## Subvenciones
+
+### `grants.search_bdns` — v0.1.0
+
+Busca convocatorias en la BDNS (SNPSAP) con filtros y paginación determinista.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permiso: `grants.read` · Clasificación: `business`
+- Proveedor: BDNS/SNPSAP (API pública JSON) · Caché: 12 h
+- Filtros locales acotados (cnae/provincia/importes) con warning `partial_results` si la ventana se agota.
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `query` | str (opcional) | Texto libre, min 2 |
+| `cnae` / `province` | str (opcionales) | CNAE 2-4 dígitos; provincia |
+| `min_amount` / `max_amount` | Decimal (opcionales) | Solapamiento de importes |
+| `deadline_after` / `sort` / `page` / `page_size` | date/enum/int | Paginación 1-50, orden relevance/deadline/amount |
+
+Salida: `{ grants[], total, page, page_size, retrieved_at }`. Warnings: `no_deadline`, `partial_results`, `items_missing_fields`.
+
+## Auditoría web
+
+### `audit.web_basic` — v0.1.0
+
+Auditoría web básica (cabeceras, TLS, scoring 0-100) con cliente HTTP endurecido anti-SSRF.
+
+- `read_only: true`, `idempotent: true`, `requires_confirmation: false`
+- Permiso: `audit.read` · Clasificación: `public`
+- Proveedor: HTTP directo endurecido · Caché: 24 h por `(url, check_tls)`
+
+| Entrada | Tipo | Notas |
+|---|---|---|
+| `url` | str | http/https, puertos 80/443, sin credenciales |
+| `timeout_ms` | int | 1000-20000, defecto 8000 |
+| `check_tls` | bool | Defecto true |
+
+Salida: `{ url, status_code, response_time_ms, tls, headers_present, score, issues[], checked_at }`. Rechaza destinos privados/metadata por SSRF (`invalid_params`).
 ## Simuladores
 
 ### `sim.hiring_simulator` — v0.1.0
@@ -902,4 +942,4 @@ Herramientas previstas para la comunidad, con estado `backlog` (sin fecha) o `v2
 | Utilidades | auditoría web (WHOIS/SSL), subvenciones (BDNS), imágenes de producto | backlog |
 | Simuladores | escenarios avanzados de inversión, baterías y financiación → `praxis-sim` | v2 |
 
-Las 55 specs (21 MVP, 32 v2 —32 implementadas— y 2 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
+Las 55 specs (21 MVP, 34 v2 —34 implementadas— y 0 backlog) se mantienen en el [índice de herramientas](tools/README.md) de este repositorio.
