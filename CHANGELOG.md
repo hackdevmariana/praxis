@@ -32,6 +32,7 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - `audit.web_basic` (v0.1.0): auditoría web básica con cliente HTTP endurecido anti-SSRF (validación DNS por salto, sin redirects a redes privadas/metadata, máx. 5 redirects), sonda TLS, scoring determinista 0-100 y caché 24h. Spec promovida a `v2`.
 - Gateway: intenciones read-only `grants.search` y `audit.web` (9 intenciones totales); `routing_phrases.json` 24→28.
 - Tool v2 `qr.generate`: QR PNG/SVG determinista con `segno`/`Pillow`, dedupe por hash en `ArtifactStore.find` y fallo `provider_unavailable` para `track_scans` (servicio de enlaces en v3).
+- Endpoint `/readyz` (readiness con check de BD, 503 en fallo) y stack Docker versionado: `Dockerfile` multi-stage (uv + WeasyPrint + tesseract), `docker-compose.yml` (`migrate`/`api`/`db` + `redis`/`reverse` preview) y `.dockerignore`.
 
 ### Changed
 
