@@ -24,7 +24,9 @@ from app.errors import ErrorCode, ToolError
 from app.tenancy import ToolAccessPolicy, apply_tool_access
 
 _ROLES = frozenset({"owner", "admin", "manager", "viewer", "employee", "association_admin"})
-_PUBLIC_PATHS = frozenset({"/health", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"})
+_PUBLIC_PATHS = frozenset(
+    {"/health", "/readyz", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
+)
 _CURRENT_CONTEXT: ContextVar[ToolContext | None] = ContextVar("praxis_tool_context", default=None)
 _HASHER = PasswordHasher()
 
