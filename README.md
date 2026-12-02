@@ -54,10 +54,10 @@ Comprobar el estado del servidor:
 
 ```bash
 curl http://127.0.0.1:8000/health
-# {"status":"ok","service":"praxis","version":"0.1.0","tools":53}
+# {"status":"ok","service":"praxis","version":"0.1.0","tools":55}
 ```
 
-El catálogo incluye 53 tools (21 del MVP y 32 v2) y se puede invocar por REST:
+El catálogo incluye 55 tools (21 del MVP y 34 v2) y se puede invocar por REST:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/tools/finance.vat \
