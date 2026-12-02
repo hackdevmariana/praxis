@@ -15,7 +15,7 @@
 - [x] Artefactos `LICENSE`, `CHANGELOG.md`, `.env.example` e índice de fixtures.
 - [ ] Validación legal de [`docs/12-legal-notes.md`](docs/12-legal-notes.md) (sigue en borrador).
 
-> Fuera del MVP por decisión documentada: `intents.yaml` (v2), `Dockerfile`/`docker-compose.yml` (objetivo de despliegue) y los paquetes separados `praxis-biz`/`praxis-knowledge`/`praxis-sim`.
+> Nota histórica: `intents.yaml` y el stack Docker (`Dockerfile`, `docker-compose.yml`, `/readyz`) ya están versionados; siguen fuera del MVP por alcance los paquetes separados `praxis-biz`/`praxis-knowledge`/`praxis-sim`.
 
 ## Fase 1 — Tanda 1: esqueleto + tools semana 1 + MCP
 
