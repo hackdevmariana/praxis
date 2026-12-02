@@ -227,6 +227,37 @@ notes: |
   como apoyo. La ingesta real y la base legal de morosidad siguen pendientes.
 ```
 
+
+
+### BDNS (SNPSAP) — búsqueda de convocatorias
+
+```yaml
+provider_id: bdns
+display_name: "Sistema Nacional de Publicidad de Subvenciones y Ayudas Públicas (BDNS)"
+base_url: "https://infosubvenciones.es/bdnstrans"
+endpoint: "/api/convocatorias/busqueda"
+authentication: "ninguna"
+terms_of_service: "https://www.infosubvenciones.es/bdnstrans/"
+license: "Datos públicos de la Administración General del Estado"
+redistribution_allowed: true
+redistribution_conditions: "Con atribución a la BDNS/SNPSAP"
+commercial_use_allowed: true
+fallback_providers: []
+cache_policy:
+  default: "12h por clave canónica de parámetros"
+attribution_required: true
+attribution_text: "Sistema Nacional de Publicidad de Subvenciones y Ayudas Públicas (BDNS)"
+personal_data_collected: false
+circuit_breaker:
+  failure_threshold: 5
+  recovery_timeout_seconds: 120
+  half_open_max_calls: 2
+notes: |
+  API REST pública JSON sin autenticación (Swagger SNPSAP 1.1.0). La tool mapea
+  campos de forma defensiva; filtros cnae/provincia/importe se aplican localmente
+  sobre ventana acotada (3 páginas × page_size, máx. 300 filas) con warning
+  partial_results si la ventana se agota. dataset_version="snpsap-1.1.0".
+```
 ## Backlog / v2
 
 Fichas resumidas para herramientas previstas. Se completan al implementarlas.
@@ -241,7 +272,7 @@ Fichas resumidas para herramientas previstas. Se completan al implementarlas.
 | CNMC | Tarifas y peajes | Ninguna | Gratuito | Comparativa eléctrica | v2 |
 | PVGIS (JRC) | Producción fotovoltaica | Ninguna | Gratuito | Simulador solar | v2 |
 | Catastro (OVC) | Referencia ↔ dirección | Ninguna | Gratuito | Superficie, autoconsumo | v2 |
-| BDNS | Subvenciones | Ninguna | Gratuito | Buscador de ayudas | v2 |
+| BDNS (SNPSAP) | Convocatorias de subvenciones | Ninguna | Gratuito | `grants.search_bdns` | implementada (v2) |
 | VIES | Validación NIF UE | Ninguna | Gratuito | Validación proveedores | v2 |
 | BORME / Registro Concursal | Concursos, administradores | Scraping / pago | Limitado | `legal.company_risk` | dataset local implementado (v2); ingesta real pendiente |
 | OSRM | Rutas y distancias | Ninguna | ~1 req/s (instancia pública) | `geo.route` | v2 |
