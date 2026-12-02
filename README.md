@@ -99,6 +99,17 @@ uv run python scripts/seed_demo.py
 
 El seeder es idempotente y crea los perfiles `hotel`, `poligono` y `asociacion` con UUID fijos, además de las fuentes de datos globales.
 
+### Docker
+
+`Dockerfile` y `docker-compose.yml` están versionados. El stack levanta `db`, ejecuta migraciones (`migrate`) y arranca `api` con readiness `/readyz`:
+
+```bash
+docker compose up --build
+# API: http://localhost:8000  |  /health  /readyz
+```
+
+`redis` y `reverse` (Caddy) están incluidos como preview/objetivo; la app aún no consume Redis. Ver [`docs/10-infrastructure.md`](docs/10-infrastructure.md).
+
 ### Autenticación
 
 En local, `PRAXIS_AUTH_REQUIRED=false` permite probar sin credenciales. En producción, activa autenticación con `PRAXIS_AUTH_REQUIRED=true` y `PRAXIS_JWT_SECRET` (o configura `PRAXIS_API_KEYS_FILE`). Un token de desarrollo se emite con:
