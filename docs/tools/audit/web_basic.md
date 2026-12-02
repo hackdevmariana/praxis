@@ -1,5 +1,5 @@
 ---
-estado: backlog
+estado: v2
 version: 0.1.0
 tool: audit.web_basic
 ---
@@ -15,41 +15,41 @@ tool: audit.web_basic
 | read_only | true |
 | idempotent | true |
 | requires_confirmation | false |
-| Provider | HTTP directo (cliente propio endurecido) |
-| Caché | 24 h por URL |
+| Provider | HTTP directo endurecido (cabeceras/TLS) |
+| Caché | 24 h por `(url, check_tls)` |
 
 ## 2. Semántica exacta
 
-Comprueba HTTPS, TLS, cabeceras de seguridad y respuesta HTTP de una URL pública.
+Auditoría **básica** de presencia web. No ejecuta JavaScript, no escanea vulnerabilidades ni descubre subdominios.
 
-- Solo `http`/`https`, puertos `80`/`443`; se rechazan credenciales embebidas en la URL.
-- **Anti-SSRF:** resolución DNS previa y rechazo de IP privadas, loopback, link-local, multicast, reservadas y metadatos cloud; los redirects (máx. 5) se revalidan con las mismas reglas.
-- No se envían cookies ni credenciales; cuerpo máximo leído 256 KB y solo para cabeceras/estado.
-- Cabeceras evaluadas y peso en el score: `strict-transport-security` 10, `content-security-policy` 10, `x-content-type-options` 5, `x-frame-options` 5, `referrer-policy` 5, `permissions-policy` 5. Score = 100 − penalizaciones.
-- TLS inválido o caducado → issue `high` y score máximo 50.
-- `server` expuesto → −5. Estado no 2xx/3xx → issue `medium` (−10).
-- `checked_at` y `expires_at` TLS en ISO 8601.
-
-Reglas:
-
-- `timeout_ms ∈ [1000, 15000]`, por defecto `5000`.
-- La respuesta incluye `issues` ordenados por severidad; una cabecera ausente genera un issue.
-- El resultado es una foto puntual, no un escaneo de vulnerabilidades.
+- **Método:** petición GET con `follow_redirects=False`, sin cookies/credenciales, `timeout_ms` configurable (1000-20000, defecto 8000). Se inspeccionan cabeceras y TLS; el cuerpo no se consume.
+- **Anti-SSRF (obligatorio):** solo `http/https`, puertos 80/443, sin credenciales en URL. Antes de cada petición (incluidos redirects) se resuelve DNS y se rechaza si **cualquier** IP es privada/loopback/link-local/multicast/reserved/unspecified o de metadatos cloud (169.254.169.254, 100.100.100.200) → `invalid_params` con `details.reason=ssrf_blocked`.
+- **Redirects:** máximo 5 saltos; cada destino se revalida. `>5` → issue `high too_many_redirects`.
+- **TLS:** si `check_tls=true` y la URL es `https`, se sondea el certificado (cadena por defecto del sistema, SNI, `notAfter`). Error de verificación/caducidad → `tls.valid=false` + issue `high`. `check_tls=false` → `tls.valid=null`.
+- **Scoring** (documentado, determinista):
+  - base 100;
+  - -10 sin `Strict-Transport-Security`; -10 sin `Content-Security-Policy`; -5 sin `X-Content-Type-Options`; -5 sin `X-Frame-Options`; -5 sin `Referrer-Policy`; -5 sin `Permissions-Policy`;
+  - -5 si expone `Server`; -10 si `status_code` no está en 2xx/3xx;
+  - si `no_https` o TLS inválido/caducado → `score = min(score, 50)`;
+  - `score = max(score, 0)`.
+- **Issues:** cabecera ausente (`low`), `server_exposed` (`low`), `non_2xx_3xx` (`medium`), `no_https`/`tls_invalid`/`tls_expired`/`too_many_redirects` (`high`); ordenadas por severidad y código.
 
 ## 3. Contrato Pydantic
 
 ```python
 from datetime import datetime
-from pydantic import BaseModel, Field
+from typing import Literal
 
-class AuditInput(BaseModel):
-    url: str = Field(min_length=8, max_length=2048)
-    timeout_ms: int = Field(default=5000, ge=1000, le=15000)
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class AuditWebBasicInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    url: str = Field(min_length=8)
+    timeout_ms: int = Field(default=8000, ge=1000, le=20000)
     check_tls: bool = True
 
-class HeaderCheck(BaseModel):
-    present: bool
-    value: str | None
 
 class TlsInfo(BaseModel):
     enabled: bool
@@ -58,21 +58,21 @@ class TlsInfo(BaseModel):
     expires_at: datetime | None
     days_remaining: int | None
 
+
 class AuditIssue(BaseModel):
-    severity: str  # low | medium | high
+    severity: Literal["low", "medium", "high"]
     code: str
     message: str
 
-class AuditOutput(BaseModel):
-    requested_url: str
-    final_url: str
-    status_code: int
-    response_time_ms: int
-    redirect_count: int
+
+class AuditWebBasicOutput(BaseModel):
+    url: str
+    status_code: int | None
+    response_time_ms: int | None
     tls: TlsInfo
-    security_headers: dict[str, HeaderCheck]
+    headers_present: dict[str, bool]
+    score: int = Field(ge=0, le=100)
     issues: list[AuditIssue]
-    score: int
     checked_at: datetime
 ```
 
@@ -80,19 +80,22 @@ class AuditOutput(BaseModel):
 
 | Caso | Entrada | Resultado |
 |---|---|---|
-| Caso base | `https://example.com` | 200, TLS válido, score 70 |
-| URL privada | `http://127.0.0.1` | error `invalid_params` (SSRF) |
-| Metadatos cloud | `http://169.254.169.254` | rechazado |
-| Sin HTTPS | `http://example.com` | issue `high` (`no_https`) |
-| TLS caducado | certificado vencido | `tls.valid=false`, score ≤ 50 |
-| Redirect externo a IP privada | 302 → `10.0.0.5` | rechazado |
-| Timeout | servidor lento | error `provider_unavailable` |
-| Demasiados redirects | > 5 | issue `high` |
+| Golden | `https://example.com` con `xcto/referrer/permissions/server` presentes, sin hsts/csp/xfo, 200, TLS válido | `score=70`, issues `missing_csp, missing_hsts, missing_xfo, server_exposed` |
+| Redirect a IP privada | 302 → `http://10.0.0.5/...` | `invalid_params`, `reason=ssrf_blocked` |
+| IP privada literal | `http://127.0.0.1` | `invalid_params`, `ssrf_blocked` |
+| Demasiados redirects | >5 saltos | issue `high too_many_redirects` |
+| Status 404 | respuesta 404 | issue `medium non_2xx_3xx`, -10 |
+| HTTP sin TLS | `http://...`, `check_tls=false` | issue `high no_https`, `score<=50` |
+| TLS caducado/inválido | cert inválido | issue `high tls_invalid`, `score<=50` |
+| Timeout | httpx timeout | `provider_unavailable` |
+| Esquema inválido | `ftp://...` | `invalid_params` |
+| timeout_ms fuera de rango | `timeout_ms=10` | `ValidationError` (schema) |
 
-## 5. Decisiones pendientes
+## 5. Decisiones y pendientes
 
-- Pendiente: comprobación de cookies (`Secure`, `HttpOnly`, `SameSite`); decisión de producto.
-- Pendiente: puertos alternativos y entornos de staging; decisión de producto.
-- Pendiente: integración con Lighthouse/axe para rendimiento y accesibilidad; requiere API.
-- Pendiente: alertas periódicas de cambios en cabeceras; decidir canal y periodicidad.
-- Pendiente: promover a spec completa cuando entre en el MVP.
+- **Decisión (v2)**: anti-SSRF con validación DNS por salto; riesgo residual de DNS rebinding (TOCTOU) documentado en `docs/07-security.md`. Pinning de IP fuera de alcance.
+- **Decisión (v2)**: scoring determinista cerrado según §2; golden case score 70.
+- **Decisión (v2)**: caché 24h por `(url, check_tls)`.
+- **Pendiente**: cookies Secure/HttpOnly/SameSite (requiere inspección de `Set-Cookie` con política de producto).
+- **Pendiente**: pinning de IP post-resolución para mitigar TOCTOU.
+- **Pendiente**: integración con Lighthouse/PageSpeed y RDAP (backlog de proveedores).
