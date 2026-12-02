@@ -7,6 +7,8 @@ from dateparser.search import search_dates
 from channels.models import EntityRequirement
 from channels.normalize import extract_decimal, extract_money, normalize_text
 
+_URL_RE = re.compile(r"https?://[^\s\"\'<>]+", re.IGNORECASE)
+
 _EMAIL_RE = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 _PHONE_RE = re.compile(r"(?:\+?\d[\d\s().-]{7,}\d)")
 _UNIT_RE = re.compile(
@@ -107,6 +109,13 @@ def extract_entities(
             contact = _extract_contact(text)
             if contact is not None:
                 param, value = contact
+        elif requirement.kind == "url":
+            m = _URL_RE.search(text)
+            value = m.group(0).rstrip(".,);]") if m is not None else None
+        elif requirement.kind == "text":
+            # heuristic: use full message as query when no specific extractor applies
+            stripped = text.strip()
+            value = stripped if stripped else None
 
         if value is None:
             missing.append(requirement.prompt)
