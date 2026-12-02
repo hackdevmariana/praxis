@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
@@ -9,8 +10,10 @@ from inspect import Parameter, Signature
 from typing import Any, cast
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app import tools
 from app.audit import (
@@ -111,6 +114,17 @@ def _register_tool_routes(
         )
 
 
+async def _check_database(engine: AsyncEngine) -> str:
+    try:
+        async with asyncio.timeout(2):
+            async with engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+        return "ok"
+    except Exception:
+        logger.exception("Readyz database check failed")
+        return "error"
+
+
 def _register_health(app: FastAPI) -> None:
     @app.get("/health", tags=["system"])
     async def health() -> dict[str, object]:
@@ -119,6 +133,24 @@ def _register_health(app: FastAPI) -> None:
             "service": "praxis",
             "version": API_VERSION,
             "tools": len(registry),
+        }
+
+    @app.get("/readyz", tags=["system"])
+    async def readyz(response: Response) -> dict[str, object]:
+        checks: dict[str, str] = {}
+        engine = cast(AsyncEngine | None, getattr(app.state, "engine", None))
+        if engine is None:
+            checks["database"] = "not_configured"
+        else:
+            checks["database"] = await _check_database(engine)
+
+        ready = all(v in {"ok", "not_configured"} for v in checks.values())
+        response.status_code = 200 if ready else 503
+        return {
+            "status": "ready" if ready else "error",
+            "service": "praxis",
+            "version": API_VERSION,
+            "checks": checks,
         }
 
 
