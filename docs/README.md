@@ -33,11 +33,11 @@ Punto de entrada único de la documentación de PRAXIS. El alcance canónico del
 ## Decisiones y especificaciones
 
 - [ADRs](adr/README.md) — decisiones de arquitectura ADR-001 a ADR-013.
-- [Especificaciones de tools](tools/README.md) — 55 specs: 21 MVP, 32 v2 (32 implementadas) y 2 backlog.
+- [Especificaciones de tools](tools/README.md) — 55 specs: 21 MVP, 34 v2 (34 implementadas) y 0 backlog.
 - [Scripts](../scripts/README.md) — utilidades de desarrollo, datos y despliegue local.
 
 ## Estado
 
-Catálogo implementado: 53 tools y 55 specs. El routing determinista está en `channels/` con 7 intenciones de solo lectura, semantic-router opcional y delegación al arnés sin llamada server-side.
+Catálogo implementado: 55 tools y 55 specs. El routing determinista está en `channels/` con 9 intenciones de solo lectura, semantic-router opcional y delegación al arnés sin llamada server-side.
 
 El tablero de ejecución vivo está en [`../TODO.md`](../TODO.md), el resumen para usuarios en [`../README.md`](../README.md), el historial en [`../CHANGELOG.md`](../CHANGELOG.md) y la licencia en [`../LICENSE`](../LICENSE).
