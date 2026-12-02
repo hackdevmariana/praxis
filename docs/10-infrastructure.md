@@ -32,22 +32,29 @@ version: 0.1.0
 
 Cada instalación es independiente (self-hosted): sus claves, su base de datos, sus datos.
 
-## Servicios (objetivo Docker Compose)
+## Servicios (Docker Compose)
+
+`Dockerfile` y `docker-compose.yml` están versionados en la raíz. El arranque local sigue funcionando sin BD ni contenedores (`uv run uvicorn app.main:app --reload`).
 
 ```txt
 services:
-  api        # FastAPI + MCP (ASGI; uvicorn hoy, granian objetivo)
-  worker     # (objetivo) arq: seeders, alertas, sincronizaciones
-  db         # PostgreSQL (+ extensiones según despliegue)
-  redis      # (objetivo) caché y colas
-  reverse    # (objetivo) Caddy/Traefik: TLS y proxy
+  migrate    # one-shot: alembic upgrade head (usuario superuser, crea rol praxis_app)
+  api        # FastAPI + MCP (uvicorn; granian objetivo)
+  db         # PostgreSQL 16
+  redis      # (preview/objetivo) caché y colas; la app aún no lo consume
+  reverse    # (preview/objetivo) Caddy proxy; TLS en producción
+  worker     # (objetivo) arq: seeders, alertas, sincronizaciones — no incluido
 ```
 
-> No hay `Dockerfile` ni `docker-compose*.yml` versionados en el estado actual; el arranque local funciona sin base de datos.
-
 - **Volúmenes:** `db-data`, `redis-data`, `documents` (almacenamiento local de documentos, ADR-005).
-- **Red:** solo el proxy expone puertos; `db`/`redis` en red interna.
-- **TLS:** obligatorio; certificados gestionados por el proxy.
+- **Red:** `internal` (db/redis/api/migrate) y `edge` (api/reverse); solo `reverse` expone puertos en producción.
+- **TLS:** obligatorio en producción; `reverse` usa Caddy y debe configurarse con dominio/certificados.
+- **Migraciones:** el servicio `migrate` ejecuta `alembic upgrade head` antes de arrancar `api`; `api` conecta como `praxis_app` (no superusuario) para RLS.
+
+```bash
+docker compose up --build
+# API: http://localhost:8000  |  /health  /readyz
+```
 
 ## Configuración (`.env`)
 
@@ -170,12 +177,13 @@ Pipeline mínimo:
 4. `uv run python scripts/check_markdown.py` (enlaces, anclas y frontmatter).
 5. `uv run pytest -q --cov=app --cov-report=xml --cov-fail-under=80` y cobertura ≥ 90 % en lógica determinista.
 6. Tests de integración con `testcontainers[postgres]` (RLS): `uv run pytest -m integration`.
-7. Pendiente de automatizar: build de imagen, despliegue a staging y migraciones Alembic antes de arrancar la nueva versión.
+7. Pendiente de automatizar: build/push de imagen en CI, despliegue a staging y smoke post-deploy. El build local se verifica con `docker compose build`.
 
 Despliegue:
 
 - Imágenes versionadas; sin cambios destructivos sin migración previa.
-- Healthcheck `/health` implementado (estado/versión/nº de tools). Readiness con validación de DB/Redis pendiente.
+- `/health`: liveness (estado/versión/nº de tools). `/readyz`: readiness con check de DB cuando `DATABASE_URL` está configurada (503 si falla); Redis pendiente hasta que la app lo consuma.
+- `docker-compose.yml` incluye servicio `migrate` one-shot (`alembic upgrade head`) antes de `api`.
 - Rolling restart con el proxy manteniendo conexiones.
 
 ## Rendimiento y límites
