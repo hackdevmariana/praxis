@@ -33,6 +33,7 @@ Todas las entradas notables se documentarán en este archivo. Formato: Keep a Ch
 - Gateway: intenciones read-only `grants.search` y `audit.web` (9 intenciones totales); `routing_phrases.json` 24→28.
 - Tool v2 `qr.generate`: QR PNG/SVG determinista con `segno`/`Pillow`, dedupe por hash en `ArtifactStore.find` y fallo `provider_unavailable` para `track_scans` (servicio de enlaces en v3).
 - Endpoint `/readyz` (readiness con check de BD, 503 en fallo) y stack Docker versionado: `Dockerfile` multi-stage (uv + WeasyPrint + tesseract), `docker-compose.yml` (`migrate`/`api`/`db` + `redis`/`reverse` preview) y `.dockerignore`.
+- Guía operativa de provisión por entorno de secretos y binarios (`docs/18-secrets-and-binaries.md`): OAuth/Google, Tesseract, WeasyPrint, SMTP, checklist y otros secretos.
 
 ### Changed
 
