@@ -8,7 +8,7 @@ from channels.models import ExecutionMethod, RouteStatus
 class EntityRequirementSchema(BaseModel):
     name: str
     param: str
-    kind: Literal["date", "money", "contact", "decimal", "unit"]
+    kind: Literal["date", "money", "contact", "decimal", "unit", "text", "url"]
     prompt: str
 
 
