@@ -116,3 +116,34 @@ design:
       - "genera un design system corporate"
     patterns:
       - ".*(sistema de diseno|design system).*"
+grants:
+  search:
+    description: Buscar subvenciones y ayudas en BDNS.
+    tool: grants.search_bdns
+    params: {}
+    requires:
+      - name: query
+        param: query
+        kind: text
+        prompt: "Indica el texto o tema de la subvencion"
+    examples:
+      - "busca subvenciones para digitalizacion"
+      - "hay ayudas para pymes en madrid"
+    patterns:
+      - ".*(subvencion|subvenciones|ayudas? bdns|ayudas? para .*empresa|busca .*ayudas?).*"
+audit:
+  web:
+    description: Hacer una auditoria web basica de una URL.
+    tool: audit.web_basic
+    params: {}
+    requires:
+      - name: url
+        param: url
+        kind: url
+        prompt: "Indica la URL a auditar"
+    examples:
+      - "audita la web https://example.com"
+      - "haz una auditoria basica de https://miweb.es"
+    patterns:
+      - ".*(audita|auditoria|auditar).*(web|pagina|sitio|url|https?://|www.).*"
+      - ".*(revisa|analiza).*(seguridad|cabeceras).*(web|pagina|sitio|url).*"
