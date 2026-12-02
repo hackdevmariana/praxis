@@ -149,6 +149,16 @@ Estos plazos se documentan como configurables y se validan legalmente (ver [`12-
 - El ejecutor deduplica centralmente por `scoped_key(tool, company_id, idempotency_key)` con `input_hash` de los parámetros (sin la propia clave) y TTL de 30 días. Reutilizar una clave con parámetros distintos devuelve `conflict`. El almacén es `SqlAlchemyIdempotencyStore` (`idempotency_records`, bajo RLS) cuando hay `DATABASE_URL`; sin BD se usa `InMemoryIdempotencyStore` (desarrollo/tests).
 - Las escrituras se validan contra permisos y tenant antes de ejecutar.
 
+## Herramientas de auditoría web (anti-SSRF)
+
+`audit.web_basic` realiza peticiones HTTP salientes controladas por parámetros de usuario. Mitigaciones obligatorias:
+
+- Solo `http/https`, puertos 80/443, sin credenciales en URL.
+- Resolución DNS previa a cada petición (incluidos redirects) y rechazo si **cualquier** IP resuelta es privada, loopback, link-local, multicast, reservada, unspecified o de metadatos cloud (`169.254.169.254`, `100.100.100.200`) → `invalid_params` con `details.reason=ssrf_blocked`.
+- Redirects manuales, máximo 5 saltos, cada destino revalidado.
+- Timeout acotado, sin cookies/credenciales, cuerpo no consumido.
+- **Riesgo residual (TOCTOU/DNS rebinding):** existe ventana entre validación DNS y conexión TCP. Mitigación futura: pinning de IP post-resolución o conector de red con política egress. Documentado en la spec `docs/tools/audit/web_basic.md`.
+
 ## Gateway y delegación
 
 - El router semántico es local y opcional: usa `fastembed` con `intfloat/multilingual-e5-small` y no envía mensajes a un proveedor de embeddings remoto.
