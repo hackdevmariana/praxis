@@ -1,0 +1,39 @@
+{
+  "content": [
+    {
+      "codigoBDNS": "123456",
+      "descripcion": "Ayudas para digitalizacion de pymes",
+      "organoConvocante": "Ministerio de Industria",
+      "fechaRecepcion": "2026-12-31",
+      "importeMinimo": 1000.0,
+      "importeTotal": 30000.0,
+      "sectores": [{"codigo": "5610"}],
+      "provincia": "Madrid",
+      "url": "https://www.infosubvenciones.es/bdnstrans/GE/es/convocatoria/123456"
+    },
+    {
+      "codigoBDNS": "123457",
+      "descripcion": "Ayudas para eficiencia energetica",
+      "organoConvocante": "IDAE",
+      "fechaRecepcion": "2026-06-30",
+      "importeTotal": 50000.0,
+      "sectores": [{"codigo": "62"}],
+      "provincia": "Barcelona",
+      "url": "https://www.infosubvenciones.es/bdnstrans/GE/es/convocatoria/123457"
+    },
+    {
+      "codigoBDNS": "123458",
+      "descripcion": "Subvencion para formacion",
+      "organoConvocante": "Comunidad de Madrid",
+      "fechaRecepcion": null,
+      "importeTotal": null,
+      "sectores": [],
+      "provincia": null
+    }
+  ],
+  "totalElements": 3,
+  "totalPages": 1,
+  "number": 0,
+  "size": 20,
+  "last": true
+}
