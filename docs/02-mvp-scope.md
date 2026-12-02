@@ -50,7 +50,7 @@ Este documento define qué se construyó, en qué orden y qué queda fuera. El M
 
 ### Herramientas documentadas pero fuera del MVP
 
-Sus specs completas (55 en total: 21 MVP, 32 v2 —32 implementadas— y 2 backlog) están en el [índice de herramientas](tools/README.md); [`03-tools-catalog.md`](03-tools-catalog.md) ofrece un resumen por categoría y los criterios de entrada. Incluyen:
+Sus specs completas (55 en total: 21 MVP, 34 v2 —34 implementadas— y 0 backlog) están en el [índice de herramientas](tools/README.md); [`03-tools-catalog.md`](03-tools-catalog.md) ofrece un resumen por categoría y los criterios de entrada. Incluyen:
 
 - **Energía:** PVPC/OMIE horario, horas más baratas, simulador de tarifa, optimizador de potencia, autoconsumo, huella de carbono.
 - **Tesorería y finanzas:** previsor a 13 semanas, vencimientos por factura, factoring, presupuesto vs. real y semáforos KPI; siguen pendientes los escenarios de estrés. DSO/DPO/DIO y CCC están en `finance.business_kpi`.
