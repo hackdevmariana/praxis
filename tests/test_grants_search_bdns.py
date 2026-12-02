@@ -141,7 +141,9 @@ def test_grants_tool_smoke() -> None:
     from app.tools.grants.search_bdns.tool import grants_search_bdns
 
     clear_cache()
-    ctx = ToolContext(company_id=None, user_id="u1", scopes=frozenset({"grants.read"}), request_id="r1")
+    ctx = ToolContext(
+        company_id=None, user_id="u1", scopes=frozenset({"grants.read"}), request_id="r1"
+    )
     with respx.mock(assert_all_called=True) as router:
         router.get(BDNS_URL).mock(return_value=Response(200, json=_FIXTURE))
         result = asyncio.run(grants_search_bdns(SearchBdnsInput(query="digitalizacion"), ctx))
