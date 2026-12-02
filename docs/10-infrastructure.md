@@ -58,7 +58,7 @@ docker compose up --build
 
 ## Configuración (`.env`)
 
-Variables principales (nunca en git). La aplicación lee autenticación, `DATABASE_URL`, los flags de adaptadores reales y los ajustes opt-in del gateway; si no se activan, los providers permanecen no configurados, el gateway usa solo regex/fuzzy y las tools fallan cerrado:
+Variables principales (nunca en git). La aplicación lee autenticación, `DATABASE_URL`, los flags de adaptadores reales y los ajustes opt-in del gateway; si no se activan, los providers permanecen no configurados, el gateway usa solo regex/fuzzy y las tools fallan cerrado. La guía de provisión por entorno (OAuth/Google, Tesseract, WeasyPrint, SMTP y otros secretos) está en [`18-secrets-and-binaries.md`](18-secrets-and-binaries.md).
 
 ```txt
 PRAXIS_ENV=production
