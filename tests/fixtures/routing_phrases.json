@@ -1,28 +1,164 @@
 {
   "phrases": [
-    { "text": "¿qué día es hoy?", "intent": "datetime.today", "tool": "datetime.calc" },
-    { "text": "dime la fecha de hoy", "intent": "datetime.today", "tool": "datetime.calc" },
-    { "text": "fecha de hoy", "intent": "datetime.today", "tool": "datetime.calc" },
-    { "text": "¿qué día de la semana es mañana?", "intent": "datetime.weekday", "tool": "datetime.calc" },
-    { "text": "weekday de 2026-11-12", "intent": "datetime.weekday", "tool": "datetime.calc" },
-    { "text": "¿cuánto es el IVA de 1500?", "intent": "finance.vat_add", "tool": "finance.vat", "entities": { "amount": "1500" } },
-    { "text": "súmale el 21% a 300", "intent": "finance.vat_add", "tool": "finance.vat", "entities": { "amount": "300" } },
-    { "text": "añade IVA a 1250,50", "intent": "finance.vat_add", "tool": "finance.vat", "entities": { "amount": "1250.50" } },
-    { "text": "valida este email juan@example.com", "intent": "validation.email_phone", "tool": "validate.email_phone", "entities": { "email": "juan@example.com" } },
-    { "text": "verifica el teléfono 612 345 678", "intent": "validation.email_phone", "tool": "validate.email_phone", "entities": { "phone": "612345678" } },
-    { "text": "comprueba juan@example.com", "intent": "validation.email_phone", "tool": "validate.email_phone" },
-    { "text": "convierte 5 km a millas", "intent": "units.convert", "tool": "units.convert", "entities": { "value": "5", "from_unit": "km", "to_unit": "mi" } },
-    { "text": "convertir 100 km/h a mph", "intent": "units.convert", "tool": "units.convert" },
-    { "text": "pasa 10 c a f", "intent": "units.convert", "tool": "units.convert" },
-    { "text": "dame una paleta de colores moderna", "intent": "design.palette", "tool": "design.palette" },
-    { "text": "genera una paleta dark minimal", "intent": "design.palette", "tool": "design.palette" },
-    { "text": "necesito colores de diseño para mi marca", "intent": "design.palette", "tool": "design.palette" },
-    { "text": "dame un sistema de diseño para una landing", "intent": "design.system", "tool": "design.system" },
-    { "text": "genera un design system corporate", "intent": "design.system", "tool": "design.system" },
-    { "text": "sistema de diseño minimalista para el dashboard", "intent": "design.system", "tool": "design.system" },
-    { "text": "dime un chiste", "intent": null, "tool": null },
-    { "text": "hazme una web para mi negocio", "intent": null, "tool": null },
-    { "text": "busca el mejor restaurante de madrid", "intent": null, "tool": null },
-    { "text": "haz una transferencia", "intent": null, "tool": null }
+    {
+      "text": "¿qué día es hoy?",
+      "intent": "datetime.today",
+      "tool": "datetime.calc"
+    },
+    {
+      "text": "dime la fecha de hoy",
+      "intent": "datetime.today",
+      "tool": "datetime.calc"
+    },
+    {
+      "text": "fecha de hoy",
+      "intent": "datetime.today",
+      "tool": "datetime.calc"
+    },
+    {
+      "text": "¿qué día de la semana es mañana?",
+      "intent": "datetime.weekday",
+      "tool": "datetime.calc"
+    },
+    {
+      "text": "weekday de 2026-11-12",
+      "intent": "datetime.weekday",
+      "tool": "datetime.calc"
+    },
+    {
+      "text": "¿cuánto es el IVA de 1500?",
+      "intent": "finance.vat_add",
+      "tool": "finance.vat",
+      "entities": {
+        "amount": "1500"
+      }
+    },
+    {
+      "text": "súmale el 21% a 300",
+      "intent": "finance.vat_add",
+      "tool": "finance.vat",
+      "entities": {
+        "amount": "300"
+      }
+    },
+    {
+      "text": "añade IVA a 1250,50",
+      "intent": "finance.vat_add",
+      "tool": "finance.vat",
+      "entities": {
+        "amount": "1250.50"
+      }
+    },
+    {
+      "text": "valida este email juan@example.com",
+      "intent": "validation.email_phone",
+      "tool": "validate.email_phone",
+      "entities": {
+        "email": "juan@example.com"
+      }
+    },
+    {
+      "text": "verifica el teléfono 612 345 678",
+      "intent": "validation.email_phone",
+      "tool": "validate.email_phone",
+      "entities": {
+        "phone": "612345678"
+      }
+    },
+    {
+      "text": "comprueba juan@example.com",
+      "intent": "validation.email_phone",
+      "tool": "validate.email_phone"
+    },
+    {
+      "text": "convierte 5 km a millas",
+      "intent": "units.convert",
+      "tool": "units.convert",
+      "entities": {
+        "value": "5",
+        "from_unit": "km",
+        "to_unit": "mi"
+      }
+    },
+    {
+      "text": "convertir 100 km/h a mph",
+      "intent": "units.convert",
+      "tool": "units.convert"
+    },
+    {
+      "text": "pasa 10 c a f",
+      "intent": "units.convert",
+      "tool": "units.convert"
+    },
+    {
+      "text": "dame una paleta de colores moderna",
+      "intent": "design.palette",
+      "tool": "design.palette"
+    },
+    {
+      "text": "genera una paleta dark minimal",
+      "intent": "design.palette",
+      "tool": "design.palette"
+    },
+    {
+      "text": "necesito colores de diseño para mi marca",
+      "intent": "design.palette",
+      "tool": "design.palette"
+    },
+    {
+      "text": "dame un sistema de diseño para una landing",
+      "intent": "design.system",
+      "tool": "design.system"
+    },
+    {
+      "text": "genera un design system corporate",
+      "intent": "design.system",
+      "tool": "design.system"
+    },
+    {
+      "text": "sistema de diseño minimalista para el dashboard",
+      "intent": "design.system",
+      "tool": "design.system"
+    },
+    {
+      "text": "dime un chiste",
+      "intent": null,
+      "tool": null
+    },
+    {
+      "text": "hazme una web para mi negocio",
+      "intent": null,
+      "tool": null
+    },
+    {
+      "text": "busca el mejor restaurante de madrid",
+      "intent": null,
+      "tool": null
+    },
+    {
+      "text": "haz una transferencia",
+      "intent": null,
+      "tool": null
+    },
+    {
+      "text": "busca subvenciones para digitalizacion de pymes",
+      "intent": "grants.search",
+      "tool": "grants.search_bdns"
+    },
+    {
+      "text": "hay ayudas para empresas en madrid",
+      "intent": "grants.search",
+      "tool": "grants.search_bdns"
+    },
+    {
+      "text": "audita la web https://example.com",
+      "intent": "audit.web",
+      "tool": "audit.web_basic"
+    },
+    {
+      "text": "haz una auditoria basica de https://miweb.es",
+      "intent": "audit.web",
+      "tool": "audit.web_basic"
+    }
   ]
 }
