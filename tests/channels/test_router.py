@@ -30,6 +30,8 @@ def test_all_intents_are_read_only() -> None:
         ("convierte 5 km a millas", "units.convert", "units.convert"),
         ("dame una paleta de colores moderna", "design.palette", "design.palette"),
         ("dame un sistema de diseño para una landing", "design.system", "design.system"),
+        ("busca subvenciones para digitalizacion", "grants.search", "grants.search_bdns"),
+        ("audita la web https://example.com", "audit.web", "audit.web_basic"),
     ],
 )
 def test_golden_routes(message: str, intent: str, tool: str) -> None:
