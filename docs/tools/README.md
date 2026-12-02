@@ -106,10 +106,12 @@ tool: dominio.accion
 | `documents.extract_invoice` | [`documents/extract_invoice.md`](documents/extract_invoice.md) |
 | `documents.generate_invoice` | [`documents/generate_invoice.md`](documents/generate_invoice.md) |
 | `alerts.contract_renewal` | [`alerts/contract_renewal.md`](alerts/contract_renewal.md) |
+| `grants.search_bdns` | [`grants/search_bdns.md`](grants/search_bdns.md) |
+| `audit.web_basic` | [`audit/web_basic.md`](audit/web_basic.md) |
 
 ### Extras v2
 
-Las diez tools de finanzas/tesorería, las cuatro de compras, las seis de energía, las cinco de legal/sim, las dos simulaciones compuestas v2, las cuatro tools de design y la generación de QR ya están implementadas; las 32 specs v2 están cerradas en código.
+Las 34 specs v2 están implementadas en código (finanzas/tesorería, compras, energía, legal/sim, simuladores compuestos, design, QR, subvenciones y auditoría web).
 
 | Tool | Spec |
 |---|---|
@@ -152,8 +154,6 @@ Especificaciones ligeras (semántica, contrato y casos), pendientes de promover 
 
 | Tool | Spec |
 |---|---|
-| `audit.web_basic` | [`audit/web_basic.md`](audit/web_basic.md) |
-| `grants.search_bdns` | [`grants/search_bdns.md`](grants/search_bdns.md) |
 
 ## Referencias
 
