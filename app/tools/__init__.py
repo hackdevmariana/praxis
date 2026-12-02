@@ -2,6 +2,7 @@
 
 from app.tools import (
     alerts,
+    audit,
     calendar,
     currency,
     datetime,
@@ -10,6 +11,7 @@ from app.tools import (
     energy,
     finance,
     geo,
+    grants,
     legal,
     procurement,
     qr,
@@ -21,6 +23,7 @@ from app.tools import (
 
 __all__ = [
     "alerts",
+    "audit",
     "calendar",
     "currency",
     "datetime",
@@ -29,6 +32,7 @@ __all__ = [
     "energy",
     "finance",
     "geo",
+    "grants",
     "legal",
     "procurement",
     "qr",
